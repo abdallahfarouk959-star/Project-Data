@@ -1,0 +1,12 @@
+{
+  "teamFields": [
+    "Name",
+    "Country",
+    "Founded_Date"
+  ],
+  "created": true,
+  "updated": true,
+  "deleted": true,
+  "salaryEdit": true,
+  "errors": []
+}

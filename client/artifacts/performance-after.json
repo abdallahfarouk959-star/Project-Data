@@ -1,0 +1,155 @@
+{
+  "runs": [
+    {
+      "lcp": {
+        "time": 372,
+        "element": "H2",
+        "text": "ALL SIGNAL.NO LIMITS."
+      },
+      "paint": [
+        {
+          "name": "first-paint",
+          "time": 192
+        },
+        {
+          "name": "first-contentful-paint",
+          "time": 372
+        }
+      ],
+      "longTasks": [
+        50,
+        78,
+        64
+      ],
+      "js": [
+        {
+          "name": "index-Dj9WTpgf.js",
+          "size": 134281
+        },
+        {
+          "name": "react-vendor-dP3vCHA5.js",
+          "size": 164591
+        },
+        {
+          "name": "standaloneEngine-CQ44joFu.js",
+          "size": 55771
+        },
+        {
+          "name": "queryCatalog-CBlcC0it.js",
+          "size": 19083
+        },
+        {
+          "name": "DashboardCharts-CVcsPwRS.js",
+          "size": 3271
+        },
+        {
+          "name": "charts-C85ndsAa.js",
+          "size": 395853
+        }
+      ],
+      "headingOpacity": "1",
+      "metrics": 7
+    },
+    {
+      "lcp": {
+        "time": 320,
+        "element": "IMG",
+        "text": ""
+      },
+      "paint": [
+        {
+          "name": "first-paint",
+          "time": 72
+        },
+        {
+          "name": "first-contentful-paint",
+          "time": 104
+        }
+      ],
+      "longTasks": [],
+      "js": [
+        {
+          "name": "index-Dj9WTpgf.js",
+          "size": 134281
+        },
+        {
+          "name": "react-vendor-dP3vCHA5.js",
+          "size": 164591
+        },
+        {
+          "name": "Defense-J6Amp9ow.js",
+          "size": 52070
+        },
+        {
+          "name": "queryCatalog-CBlcC0it.js",
+          "size": 19083
+        },
+        {
+          "name": "MagnetPill-Da5Ivlak.js",
+          "size": 883
+        },
+        {
+          "name": "standaloneEngine-CQ44joFu.js",
+          "size": 55771
+        }
+      ],
+      "headingOpacity": "1",
+      "metrics": 0
+    },
+    {
+      "lcp": {
+        "time": 308,
+        "element": "H2",
+        "text": "ALL SIGNAL.NO LIMITS."
+      },
+      "paint": [
+        {
+          "name": "first-paint",
+          "time": 308
+        },
+        {
+          "name": "first-contentful-paint",
+          "time": 308
+        }
+      ],
+      "longTasks": [
+        51
+      ],
+      "js": [
+        {
+          "name": "index-Dj9WTpgf.js",
+          "size": 134281
+        },
+        {
+          "name": "react-vendor-dP3vCHA5.js",
+          "size": 164591
+        },
+        {
+          "name": "standaloneEngine-CQ44joFu.js",
+          "size": 55771
+        },
+        {
+          "name": "queryCatalog-CBlcC0it.js",
+          "size": 19083
+        },
+        {
+          "name": "DashboardCharts-CVcsPwRS.js",
+          "size": 3271
+        },
+        {
+          "name": "charts-C85ndsAa.js",
+          "size": 395853
+        }
+      ],
+      "headingOpacity": "1",
+      "metrics": 7
+    }
+  ],
+  "frames": {
+    "frames": 151,
+    "average": 16.55960264900662,
+    "over25ms": 0,
+    "p95": 16.800000000000182
+  },
+  "errors": []
+}

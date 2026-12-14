@@ -1,0 +1,10 @@
+﻿import { build } from '../node_modules/esbuild/lib/main.js';
+import fs from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+const output = new URL('../artifacts/initial-read-generator.mjs', import.meta.url);
+await build({stdin:{contents:"export { standaloneRequest } from './standaloneEngine';",resolveDir:fileURLToPath(new URL('../src/',import.meta.url)),loader:'ts'},bundle:true,platform:'node',format:'esm',outfile:fileURLToPath(output),logLevel:'silent'});
+const {standaloneRequest}=await import(pathToFileURL(fileURLToPath(output)).href);
+const dashboard=await standaloneRequest('/dashboard');
+fs.writeFileSync(new URL('../src/initialDashboard.json',import.meta.url),JSON.stringify(dashboard));
+fs.unlinkSync(output);
+console.log('Generated reviewed dashboard preview from the unchanged demo engine.');

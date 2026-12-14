@@ -1,0 +1,73 @@
+{
+  "desktop": {
+    "title": "CLUTCHGRID — Esports Tournament Command",
+    "brand": "ESPORTS TOURNAMENT COMMAND",
+    "images": [
+      {
+        "src": "http://127.0.0.1:5180/assets/logo-transparent.png",
+        "loaded": true,
+        "width": 192,
+        "height": 93.65625
+      },
+      {
+        "src": "http://127.0.0.1:5180/assets/logo-monogram.png",
+        "loaded": true,
+        "width": 128,
+        "height": 128
+      }
+    ],
+    "oldBrand": false
+  },
+  "mobile": {
+    "width": 390,
+    "scrollWidth": 390,
+    "logo": "http://127.0.0.1:5180/assets/logo-monogram.png",
+    "loaded": true
+  },
+  "mobileDeck": {
+    "logo": "http://127.0.0.1:5180/assets/logo-transparent.png",
+    "header": "CLUTCHGRID",
+    "width": 390,
+    "scrollWidth": 390
+  },
+  "deck": {
+    "title": "CLUTCHGRID",
+    "subtitle": "ESPORTS TOURNAMENT COMMAND",
+    "slides": 6,
+    "images": [
+      {
+        "src": "http://127.0.0.1:5180/assets/logo-monogram.png",
+        "loaded": true
+      },
+      {
+        "src": "http://127.0.0.1:5180/assets/logo-transparent.png",
+        "loaded": true
+      }
+    ],
+    "faviconLinks": [
+      "http://127.0.0.1:5180/assets/favicon.png",
+      "http://127.0.0.1:5180/assets/favicon-32.png",
+      "http://127.0.0.1:5180/assets/favicon-16.png",
+      "http://127.0.0.1:5180/assets/apple-touch-icon.png"
+    ]
+  },
+  "assets": [
+    {
+      "url": "http://127.0.0.1:5180/assets/favicon.png",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5180/assets/favicon-32.png",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5180/assets/favicon-16.png",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5180/assets/apple-touch-icon.png",
+      "status": 200
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,8 @@
+import { useMemo } from 'react';
+
+const keywords = /^(?:CREATE|DATABASE|TABLE|ALTER|DROP|COLUMN|CONSTRAINT|PRIMARY|KEY|FOREIGN|REFERENCES|ON|DELETE|CASCADE|NOT|NULL|UNIQUE|CHECK|DEFAULT|IDENTITY|INSERT|INTO|VALUES|UPDATE|SET|WHERE|FROM|SELECT|TOP|INNER|LEFT|JOIN|AS|AND|OR|IN|BETWEEN|GROUP|BY|HAVING|ORDER|DESC|ASC|CASE|WHEN|THEN|ELSE|END|IS|DISTINCT|UNION|ALL|EXISTS|BEGIN|COMMIT|TRANSACTION|USE|GO)$/i;
+const types = /^(?:INT|N?VARCHAR|DECIMAL|DATE|BIT|GETDATE|COUNT|SUM|AVG|MAX|MIN|DATEDIFF|ROUND|CAST|COALESCE|YEAR|DAY)$/i;
+export function SqlCodeBlock({ code, label }: { code: string; label: string }) {
+  const lines = useMemo(() => code.split('\n').map(line => line.split(/(--.*$|'(?:''|[^'])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][\w]*\b)/g).filter(Boolean).map((token, index) => <span key={index} className={token.startsWith('--') ? 'sql-comment' : token.startsWith("'") ? 'sql-string' : keywords.test(token) ? 'sql-keyword' : types.test(token) ? 'sql-type' : /^\d/.test(token) ? 'sql-number' : undefined}>{token}</span>)), [code]);
+  return <div className="defense-code"><div className="defense-code-label"><span>[SQL] {label}</span><span>T-SQL / REVIEWED SOURCE</span></div><pre data-lenis-prevent tabIndex={0} aria-label={label} onKeyDown={event => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ', 'PageUp', 'PageDown'].includes(event.key)) event.stopPropagation(); }}><code>{lines.map((line, index) => <span className="sql-line" key={index}><span className="sql-line-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><span>{line.length ? line : ' '}</span>{'\n'}</span>)}</code></pre></div>;
+}

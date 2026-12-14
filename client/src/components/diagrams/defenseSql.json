@@ -1,0 +1,821 @@
+{
+  "source": "Project_Final_v3.sql",
+  "tables": [
+    {
+      "name": "GAME",
+      "columns": [
+        {
+          "name": "Game_ID",
+          "type": "INT",
+          "pk": true,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": true
+        },
+        {
+          "name": "Title",
+          "type": "NVARCHAR(100)",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Genre",
+          "type": "NVARCHAR(50)",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Publisher",
+          "type": "NVARCHAR(100)",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        }
+      ],
+      "foreignKeys": [],
+      "checks": [],
+      "ddl": "CREATE TABLE GAME\n(\n    Game_ID INT PRIMARY KEY IDENTITY(1,1),\n    Title NVARCHAR(100) NOT NULL,\n    Genre NVARCHAR(50) NOT NULL,\n    Publisher NVARCHAR(100) NOT NULL\n);",
+      "kind": "core"
+    },
+    {
+      "name": "TEAM",
+      "columns": [
+        {
+          "name": "Team_ID",
+          "type": "INT",
+          "pk": true,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": true
+        },
+        {
+          "name": "Name",
+          "type": "NVARCHAR(100)",
+          "pk": false,
+          "nullable": false,
+          "unique": true,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Country",
+          "type": "NVARCHAR(50)",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Founded_Date",
+          "type": "DATE",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        }
+      ],
+      "foreignKeys": [],
+      "checks": [],
+      "ddl": "CREATE TABLE TEAM\n(\n    Team_ID INT PRIMARY KEY IDENTITY(1,1),\n    Name VARCHAR(100) NOT NULL,\n    Country VARCHAR(50) NOT NULL,\n    Founded_Date DATE NOT NULL\n);",
+      "kind": "core"
+    },
+    {
+      "name": "REFEREE",
+      "columns": [
+        {
+          "name": "Referee_ID",
+          "type": "INT",
+          "pk": true,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": true
+        },
+        {
+          "name": "Full_Name",
+          "type": "NVARCHAR(100)",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "License_Level",
+          "type": "NVARCHAR(50)",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": "License_Level IN ('Local', 'National', 'International')",
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Country",
+          "type": "NVARCHAR(50)",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        }
+      ],
+      "foreignKeys": [],
+      "checks": [],
+      "ddl": "CREATE TABLE REFEREE\n(\n    Referee_ID INT PRIMARY KEY IDENTITY(1,1),\n    Full_Name NVARCHAR(100) NOT NULL,\n    License_Level NVARCHAR(50) CHECK (License_Level IN ('Local', 'National', 'International')) NOT NULL,\n    Country NVARCHAR(50) NOT NULL\n);",
+      "kind": "core"
+    },
+    {
+      "name": "SPONSOR",
+      "columns": [
+        {
+          "name": "Sponsor_ID",
+          "type": "INT",
+          "pk": true,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": true
+        },
+        {
+          "name": "Name",
+          "type": "NVARCHAR(100)",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Industry",
+          "type": "NVARCHAR(100)",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Sponsor_Type",
+          "type": "NVARCHAR(50)",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": "Sponsor_Type IN ('Gold', 'Silver', 'Bronze')",
+          "default": null,
+          "identity": false
+        }
+      ],
+      "foreignKeys": [],
+      "checks": [],
+      "ddl": "CREATE TABLE SPONSOR\n(\n    Sponsor_ID INT PRIMARY KEY IDENTITY(1,1),\n    Name NVARCHAR(100) NOT NULL,\n    Industry NVARCHAR(100) NOT NULL,\n    Sponsor_Type NVARCHAR(50) CHECK (Sponsor_Type IN ('Gold', 'Silver', 'Bronze')) NOT NULL\n    \n);",
+      "kind": "core"
+    },
+    {
+      "name": "PLAYER",
+      "columns": [
+        {
+          "name": "Player_ID",
+          "type": "INT",
+          "pk": true,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": true
+        },
+        {
+          "name": "First_Name",
+          "type": "NVARCHAR(50)",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Last_Name",
+          "type": "NVARCHAR(50)",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Nickname",
+          "type": "NVARCHAR(50)",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Email",
+          "type": "NVARCHAR(100)",
+          "pk": false,
+          "nullable": false,
+          "unique": true,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Birth_Date",
+          "type": "DATE",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Salary",
+          "type": "DECIMAL(10,2)",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": "Salary > 0",
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Team_ID",
+          "type": "INT",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "player_team_fk",
+          "column": "Team_ID",
+          "target": "TEAM",
+          "key": "Team_ID",
+          "onDelete": "NO ACTION"
+        }
+      ],
+      "checks": [],
+      "ddl": "CREATE TABLE PLAYER\n(\n    Player_ID INT PRIMARY KEY IDENTITY(1,1),\n    First_Name NVARCHAR(50) NOT NULL,\n    Last_Name NVARCHAR(50) NOT NULL,\n    Nickname NVARCHAR(50) NOT NULL,\n    Email NVARCHAR(100) NOT NULL UNIQUE,\n    Birth_Date DATE NOT NULL,\n    Salary DECIMAL(10,2) NOT NULL CHECK (Salary > 0),\n    Team_ID INT NOT NULL,\n\n    CONSTRAINT player_team_fk FOREIGN KEY (Team_ID)\n        REFERENCES TEAM(Team_ID)\n);",
+      "kind": "core"
+    },
+    {
+      "name": "TOURNAMENT",
+      "columns": [
+        {
+          "name": "Tournament_ID",
+          "type": "INT",
+          "pk": true,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": true
+        },
+        {
+          "name": "Name",
+          "type": "NVARCHAR(100)",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Start_Date",
+          "type": "DATE",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "End_Date",
+          "type": "DATE",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Location",
+          "type": "NVARCHAR(100)",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Registration_Fee",
+          "type": "DECIMAL(10,2)",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": "Registration_Fee >= 0",
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Status",
+          "type": "NVARCHAR(20)",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": "'Upcoming'",
+          "identity": false
+        },
+        {
+          "name": "Game_ID",
+          "type": "INT",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "tournament_game_fk",
+          "column": "Game_ID",
+          "target": "GAME",
+          "key": "Game_ID",
+          "onDelete": "NO ACTION"
+        }
+      ],
+      "checks": [
+        {
+          "name": "tournament_status_ck",
+          "expression": "Status IN ('Upcoming', 'Ongoing', 'Finished')"
+        },
+        {
+          "name": "tournament_dates_ck",
+          "expression": "End_Date >= Start_Date"
+        }
+      ],
+      "ddl": "CREATE TABLE TOURNAMENT\n(\n    Tournament_ID INT PRIMARY KEY IDENTITY(1,1),\n    Name NVARCHAR(100) NOT NULL,\n    Start_Date DATE NOT NULL,\n    End_Date DATE NOT NULL,\n    Location NVARCHAR(100) NOT NULL,\n    Registration_Fee DECIMAL(10,2) NOT NULL CHECK (Registration_Fee >= 0),\n    Status NVARCHAR(20) NOT NULL DEFAULT 'Upcoming',\n    Game_ID INT NOT NULL,\n\n    CONSTRAINT tournament_game_fk FOREIGN KEY (Game_ID)\n        REFERENCES GAME(Game_ID),\n\n    CONSTRAINT tournament_status_ck\n        CHECK (Status IN ('Upcoming', 'Ongoing', 'Finished')),\n\n     CONSTRAINT tournament_dates_ck\n        CHECK (End_Date >= Start_Date)\n\n);",
+      "kind": "core"
+    },
+    {
+      "name": "MATCHES",
+      "columns": [
+        {
+          "name": "Match_ID",
+          "type": "INT",
+          "pk": true,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": true
+        },
+        {
+          "name": "Match_Date",
+          "type": "DATE",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Stage",
+          "type": "NVARCHAR(50)",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Format",
+          "type": "INT",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": "Format IN (1, 3, 5)",
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Tournament_ID",
+          "type": "INT",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Referee_ID",
+          "type": "INT",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "match_tournament_fk",
+          "column": "Tournament_ID",
+          "target": "TOURNAMENT",
+          "key": "Tournament_ID",
+          "onDelete": "NO ACTION"
+        },
+        {
+          "name": "match_referee_fk",
+          "column": "Referee_ID",
+          "target": "REFEREE",
+          "key": "Referee_ID",
+          "onDelete": "NO ACTION"
+        }
+      ],
+      "checks": [
+        {
+          "name": "match_stage_ck",
+          "expression": "Stage IN ('Group Stage', 'Quarter Final', 'Semi Final', 'Final')"
+        }
+      ],
+      "ddl": "CREATE TABLE MATCHES\n(\n    Match_ID INT PRIMARY KEY IDENTITY(1,1),\n    Match_Date DATE NOT NULL,\n    Stage NVARCHAR(50) NOT NULL,\n    Format INT NOT NULL CHECK (Format IN (1, 3, 5)),\n    Tournament_ID INT NOT NULL,\n    Referee_ID INT NOT NULL,\n\n    CONSTRAINT match_tournament_fk FOREIGN KEY (Tournament_ID)\n        REFERENCES TOURNAMENT(Tournament_ID),\n\n    CONSTRAINT match_referee_fk FOREIGN KEY (Referee_ID)\n        REFERENCES REFEREE(Referee_ID),\n\n    CONSTRAINT match_stage_ck\n        CHECK (Stage IN ('Group Stage', 'Quarter Final', 'Semi Final', 'Final'))\n);",
+      "kind": "core"
+    },
+    {
+      "name": "PRIZE",
+      "columns": [
+        {
+          "name": "Tournament_ID",
+          "type": "INT",
+          "pk": true,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Placement",
+          "type": "INT",
+          "pk": true,
+          "nullable": false,
+          "unique": false,
+          "check": "Placement IN (1, 2, 3)",
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Amount",
+          "type": "DECIMAL(10,2)",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": "Amount > 0",
+          "default": null,
+          "identity": false
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "prize_tournament_fk",
+          "column": "Tournament_ID",
+          "target": "TOURNAMENT",
+          "key": "Tournament_ID",
+          "onDelete": "CASCADE"
+        }
+      ],
+      "checks": [],
+      "ddl": "CREATE TABLE PRIZE\n(\n    Tournament_ID INT NOT NULL,\n    Placement INT NOT NULL CHECK (Placement IN (1, 2, 3)),\n    Amount DECIMAL(10,2) NOT NULL CHECK (Amount > 0),\n\n\n    PRIMARY KEY (Tournament_ID, Placement),\n\n    CONSTRAINT prize_tournament_fk FOREIGN KEY (Tournament_ID)\n        REFERENCES TOURNAMENT(Tournament_ID)\n        ON DELETE CASCADE\n\n);",
+      "kind": "weak"
+    },
+    {
+      "name": "REGISTRATION",
+      "columns": [
+        {
+          "name": "Team_ID",
+          "type": "INT",
+          "pk": true,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Tournament_ID",
+          "type": "INT",
+          "pk": true,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Registration_Date",
+          "type": "DATE",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": "GETDATE()",
+          "identity": false
+        },
+        {
+          "name": "Status",
+          "type": "NVARCHAR(30)",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "registration_team_fk",
+          "column": "Team_ID",
+          "target": "TEAM",
+          "key": "Team_ID",
+          "onDelete": "NO ACTION"
+        },
+        {
+          "name": "registration_tournament_fk",
+          "column": "Tournament_ID",
+          "target": "TOURNAMENT",
+          "key": "Tournament_ID",
+          "onDelete": "NO ACTION"
+        }
+      ],
+      "checks": [
+        {
+          "name": "registration_status_ck",
+          "expression": "Status IN ('Approved', 'Pending', 'Rejected')"
+        }
+      ],
+      "ddl": "CREATE TABLE REGISTRATION\n(\n    Team_ID INT NOT NULL,\n    Tournament_ID INT NOT NULL,\n    Registration_Date DATE NOT NULL DEFAULT GETDATE(),\n    Status NVARCHAR(30) NOT NULL,\n\n    PRIMARY KEY (Team_ID, Tournament_ID),\n\n    CONSTRAINT registration_team_fk FOREIGN KEY (Team_ID)\n        REFERENCES TEAM(Team_ID),\n\n    CONSTRAINT registration_tournament_fk FOREIGN KEY (Tournament_ID)\n        REFERENCES TOURNAMENT(Tournament_ID),\n\n    CONSTRAINT registration_status_ck\n        CHECK (Status IN ('Approved', 'Pending', 'Rejected'))\n);",
+      "kind": "junction"
+    },
+    {
+      "name": "MATCH_TEAM",
+      "columns": [
+        {
+          "name": "Match_ID",
+          "type": "INT",
+          "pk": true,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Team_ID",
+          "type": "INT",
+          "pk": true,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Score",
+          "type": "INT",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": "Score >= 0",
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Is_Winner",
+          "type": "BIT",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "match_team_match_fk",
+          "column": "Match_ID",
+          "target": "MATCHES",
+          "key": "Match_ID",
+          "onDelete": "NO ACTION"
+        },
+        {
+          "name": "match_team_team_fk",
+          "column": "Team_ID",
+          "target": "TEAM",
+          "key": "Team_ID",
+          "onDelete": "NO ACTION"
+        }
+      ],
+      "checks": [],
+      "ddl": "CREATE TABLE MATCH_TEAM\n(\n    Match_ID INT NOT NULL,\n    Team_ID INT NOT NULL,\n    Score INT NOT NULL CHECK (Score >= 0),\n    Is_Winner BIT NOT NULL,\n\n    PRIMARY KEY (Match_ID, Team_ID),\n\n    CONSTRAINT match_team_match_fk FOREIGN KEY (Match_ID)\n        REFERENCES MATCHES(Match_ID),\n\n    CONSTRAINT match_team_team_fk FOREIGN KEY (Team_ID)\n        REFERENCES TEAM(Team_ID)\n\n\n);",
+      "kind": "junction"
+    },
+    {
+      "name": "PLAYER_STATS",
+      "columns": [
+        {
+          "name": "Player_ID",
+          "type": "INT",
+          "pk": true,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Match_ID",
+          "type": "INT",
+          "pk": true,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Points_Scored",
+          "type": "INT",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": "Points_Scored >= 0",
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Assists",
+          "type": "INT",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": "Assists >= 0",
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Rating",
+          "type": "DECIMAL(4,2)",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": "Rating BETWEEN 0 AND 10",
+          "default": null,
+          "identity": false
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "player_stats_player_fk",
+          "column": "Player_ID",
+          "target": "PLAYER",
+          "key": "Player_ID",
+          "onDelete": "NO ACTION"
+        },
+        {
+          "name": "player_stats_match_fk",
+          "column": "Match_ID",
+          "target": "MATCHES",
+          "key": "Match_ID",
+          "onDelete": "NO ACTION"
+        }
+      ],
+      "checks": [],
+      "ddl": "CREATE TABLE PLAYER_STATS\n(\n    Player_ID INT NOT NULL,\n    Match_ID INT NOT NULL,\n    Points_Scored INT NOT NULL CHECK (Points_Scored >= 0),\n    Assists INT NOT NULL CHECK (Assists >= 0),\n    Rating DECIMAL(4,2) NOT NULL CHECK (Rating BETWEEN 0 AND 10),\n\n    PRIMARY KEY (Player_ID, Match_ID),\n\n    CONSTRAINT player_stats_player_fk FOREIGN KEY (Player_ID)\n        REFERENCES PLAYER(Player_ID),\n\n    CONSTRAINT player_stats_match_fk FOREIGN KEY (Match_ID)\n        REFERENCES MATCHES(Match_ID)\n    \n);",
+      "kind": "junction"
+    },
+    {
+      "name": "SPONSORSHIP",
+      "columns": [
+        {
+          "name": "Sponsor_ID",
+          "type": "INT",
+          "pk": true,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Tournament_ID",
+          "type": "INT",
+          "pk": true,
+          "nullable": false,
+          "unique": false,
+          "check": null,
+          "default": null,
+          "identity": false
+        },
+        {
+          "name": "Amount",
+          "type": "DECIMAL(10,2)",
+          "pk": false,
+          "nullable": false,
+          "unique": false,
+          "check": "Amount > 0",
+          "default": null,
+          "identity": false
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "sponsorship_sponsor_fk",
+          "column": "Sponsor_ID",
+          "target": "SPONSOR",
+          "key": "Sponsor_ID",
+          "onDelete": "NO ACTION"
+        },
+        {
+          "name": "sponsorship_tournament_fk",
+          "column": "Tournament_ID",
+          "target": "TOURNAMENT",
+          "key": "Tournament_ID",
+          "onDelete": "NO ACTION"
+        }
+      ],
+      "checks": [],
+      "ddl": "CREATE TABLE SPONSORSHIP\n(\n    Sponsor_ID INT NOT NULL,\n    Tournament_ID INT NOT NULL,\n    Amount DECIMAL(10,2) NOT NULL CHECK (Amount > 0),\n\n    PRIMARY KEY (Sponsor_ID, Tournament_ID),\n\n    CONSTRAINT sponsorship_sponsor_fk FOREIGN KEY (Sponsor_ID)\n        REFERENCES SPONSOR(Sponsor_ID),\n\n    CONSTRAINT sponsorship_tournament_fk FOREIGN KEY (Tournament_ID)\n        REFERENCES TOURNAMENT(Tournament_ID)\n  \n);",
+      "kind": "junction"
+    }
+  ],
+  "dml": [
+    {
+      "title": "Parent records / GAME",
+      "code": "INSERT INTO GAME (Title, Genre, Publisher)\nVALUES\n('Valorant', 'FPS', 'Riot Games'),\n('FIFA 26', 'Sports', 'EA Sports'),\n('PUBG Mobile', 'Battle Royale', 'Tencent'),\n('League of Legends', 'MOBA', 'Riot Games'),\n('Counter Strike 2', 'FPS', 'Valve');"
+    },
+    {
+      "title": "Dependent records / PLAYER",
+      "code": "INSERT INTO PLAYER\n(First_Name, Last_Name, Nickname, Email, Birth_Date, Salary, Team_ID)\nVALUES\n('Omar', 'Ali', 'Shadow', 'shadow@email.com', '2002-05-10', 5000, 1),\n('Adam', 'Khaled', 'Ace', 'ace@email.com', '2001-08-15', 4500, 1),\n('James', 'Wilson', 'Joker', 'joker@email.com', '2003-02-20', 4000, 2),\n('Daniel', 'Lee', 'Dragon', 'dragon@email.com', '2002-11-12', 4200, 2),\n('Lucas', 'Martin', 'Wolf', 'wolf@email.com', '2001-04-18', 4800, 3),\n('Noah', 'Smith', 'Ghost', 'ghost@email.com', '2003-09-25', 3900, 3),\n('Leo', 'Brown', 'Phoenix', 'phoenix@email.com', '2002-06-14', 4600, 4),\n('Ryan', 'Davis', 'Rex', 'rex@email.com', '2001-03-22', 4300, 4),\n('Ethan', 'Taylor', 'Storm', 'storm@email.com', '2003-12-05', 4100, 5),\n('Jack', 'Moore', 'Blaze', 'blaze@email.com', '2002-07-19', 4400, 6),\n('Rami', 'Nasser', 'R4VEN', 'rami.nasser01@mail.com', '2004-05-12', 2500, 1),\n('Tarek', 'Adel', 'NOVA7', 'tarek.adel02@mail.com', '2003-08-20', 2800, 2),\n('Sami', 'Fares', 'K1NG', 'sami.fares03@mail.com', '2005-01-15', 2200, 3),\n('Hassan', 'Younis', 'FROST', 'hassan.younis04@mail.com', '2004-11-03', 2600, 4),\n('Malik', 'Sherif', 'ORBIT', 'malik.sherif05@mail.com', '2003-03-25', 3000, 5),\n('Basil', 'Hany', 'ECHO', 'basil.hany06@mail.com', '2005-07-09', 2300, 5),\n('Nader', 'Ashraf', 'TITAN', 'nader.ashraf07@mail.com', '2004-09-17', 2700, 6),\n('Amr', 'Sameh', 'ZEROX', 'amr.sameh08@mail.com', '2003-12-01', 2900, 6);"
+    },
+    {
+      "title": "Targeted salary update",
+      "code": "UPDATE PLAYER\nSET Salary = 5500\nWHERE Player_ID = 1;"
+    },
+    {
+      "title": "Withdraw a registration",
+      "code": "DELETE FROM REGISTRATION\nWHERE Team_ID = 3\n  AND Tournament_ID = 3;"
+    }
+  ],
+  "setup": "CREATE DATABASE EsportsTournamentDB_Reviewed;",
+  "alter": "ALTER TABLE TEAM\nALTER COLUMN Name NVARCHAR(100) NOT NULL;\n\nALTER TABLE TEAM\nALTER COLUMN Country NVARCHAR(50) NOT NULL;\n\nALTER TABLE TEAM\nADD CONSTRAINT team_name_uq UNIQUE (Name);"
+}

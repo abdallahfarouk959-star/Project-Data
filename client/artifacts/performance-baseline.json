@@ -1,0 +1,126 @@
+{
+  "runs": [
+    {
+      "lcp": {
+        "time": 1868,
+        "element": "SPAN",
+        "text": "NO LIMITS."
+      },
+      "paint": [
+        {
+          "name": "first-paint",
+          "time": 716
+        },
+        {
+          "name": "first-contentful-paint",
+          "time": 1300
+        }
+      ],
+      "longTasks": [
+        50,
+        164,
+        107,
+        118,
+        75
+      ],
+      "js": [
+        {
+          "name": "index-ClPpfMhO.js",
+          "size": 315495
+        },
+        {
+          "name": "react-vendor-DfYEB6Ci.js",
+          "size": 164591
+        },
+        {
+          "name": "charts-CsdHkx3q.js",
+          "size": 395853
+        }
+      ],
+      "headingOpacity": "1",
+      "metrics": 7
+    },
+    {
+      "lcp": {
+        "time": 536,
+        "element": "SPAN",
+        "text": "NO LIMITS."
+      },
+      "paint": [
+        {
+          "name": "first-paint",
+          "time": 252
+        },
+        {
+          "name": "first-contentful-paint",
+          "time": 304
+        }
+      ],
+      "longTasks": [
+        70
+      ],
+      "js": [
+        {
+          "name": "index-ClPpfMhO.js",
+          "size": 315495
+        },
+        {
+          "name": "react-vendor-DfYEB6Ci.js",
+          "size": 164591
+        },
+        {
+          "name": "charts-CsdHkx3q.js",
+          "size": 395853
+        }
+      ],
+      "headingOpacity": "1",
+      "metrics": 7
+    },
+    {
+      "lcp": {
+        "time": 1708,
+        "element": "SPAN",
+        "text": "NO LIMITS."
+      },
+      "paint": [
+        {
+          "name": "first-paint",
+          "time": 840
+        },
+        {
+          "name": "first-contentful-paint",
+          "time": 1272
+        }
+      ],
+      "longTasks": [
+        68,
+        106,
+        87,
+        89
+      ],
+      "js": [
+        {
+          "name": "index-ClPpfMhO.js",
+          "size": 315495
+        },
+        {
+          "name": "react-vendor-DfYEB6Ci.js",
+          "size": 164591
+        },
+        {
+          "name": "charts-CsdHkx3q.js",
+          "size": 395853
+        }
+      ],
+      "headingOpacity": "1",
+      "metrics": 7
+    }
+  ],
+  "frames": {
+    "frames": 71,
+    "average": 35.28309859138139,
+    "over25ms": 64,
+    "p95": 50.100000000000364
+  },
+  "errors": []
+}

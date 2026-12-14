@@ -1,0 +1,45 @@
+{
+  "pan": {
+    "before": "matrix(0.3565,0,0,0.3565,178.4033,47.09207)",
+    "after": "matrix(0.3565,0,0,0.3565,273.40331,92.09207)"
+  },
+  "wheelZoom": "157%",
+  "maxZoom": "180%",
+  "minZoom": "50%",
+  "fitZoom": "100%",
+  "nodeKeyboardSelection": "PLAYER",
+  "schemaSelection": {
+    "connected": 5,
+    "dimmed": 8,
+    "packetOffset": "-41px",
+    "inspector": "SQL SERVER / TABLE INSPECTOR\nTOURNAMENT\nCORE TABLE\nCHECK\nPRIMARY KEY\n(Tournament_ID)\nEXACT COLUMNS / FINAL DDL\nTournament_ID\nINT \u00c2\u00b7 NOT NULL \u00c2\u00b7 IDENTITY(1,1)\nPK\nName\nNVARCHAR(100) \u00c2\u00b7 NOT NULL\nStart_Date\nDATE \u00c2\u00b7 NOT NULL\nEnd_Date\nDATE \u00c2\u00b7 NOT NULL\nLocation\nNVARCHAR(100) \u00c2\u00b7 NOT NULL\nRegistration_Fee\nDECIMAL(10,2) \u00c2\u00b7 NOT NULL\nCHECK (Registration_Fee >= 0)\nStatus\nNVARCHAR(20) \u00c2\u00b7 NOT NULL\nDEFAULT 'Upcoming'\nGame_ID\nINT \u00c2\u00b7 NOT NULL\nFK\n\ntournament_status_ck\nCHECK (Status IN ('Upcoming', 'Ongoing', 'Finished'))\n\ntournament_dates_ck\nCHECK (End_Date >= Start_Date)\n\nINCOMING / OUTGOING FOREIGN KEYS\n\nTOURNAMENT.Game_ID\n\u00e2\u2020\u2019 GAME.Game_ID\nON DELETE NO ACTION\n\nMATCHES.Tournament_ID\n\u00e2\u2020\u2019 TOURNAMENT.Tournament_ID\nON DELETE NO ACTION\n\nPRIZE.Tournament_ID\n\u00e2\u2020\u2019 TOURNAMENT.Tournament_ID\nON DELETE CASCADE\n\nREGISTRATION.Tournament_ID\n\u00e2\u2020\u2019 TOURNAMENT.Tournament_ID\nON DELETE NO ACTION\n\nSPONSORSHIP.Tournament_ID\n\u00e2\u2020\u2019 TOURNAMENT.Tournament_ID\nON DELETE NO ACTION\n\nCLEAR SELECTION \u00c3\u2014"
+  },
+  "packetOffsetAfter": "-83px",
+  "ddl": [
+    "01CREATE TABLE TOURNAMENT\n02(\n03    Tournament_ID INT PRIMARY KEY IDENTITY(1,1),\n04    Name NVARCHAR(100) NOT NULL,\n05    Start_Date DATE NOT NULL,\n06    End_Date DATE NOT NULL,\n07    Location NVARCHAR(100) NOT NULL,\n08    Registration_Fee DECIMAL(10,2) NOT NULL CHECK (Registration_Fee >= 0),\n09    Status NVARCHAR(20) NOT NULL DEFAULT 'Upcoming',\n10    Game_ID INT NOT NULL,\n11 \n12    CONSTRAINT tournament_game_fk FOREIGN KEY (Game_ID)\n13        REFERENCES GAME(Game_ID),\n14 \n15    CONSTRAINT tournament_status_ck\n16        CHECK (Status IN ('Upcoming', 'Ongoing', 'Finished')),\n17 \n18     CONSTRAINT tournament_dates_ck\n19        CHECK (End_Date >= Start_Date)\n20 \n21);\n",
+    "01CREATE TABLE PRIZE\n02(\n03    Tournament_ID INT NOT NULL,\n04    Placement INT NOT NULL CHECK (Placement IN (1, 2, 3)),\n05    Amount DECIMAL(10,2) NOT NULL CHECK (Amount > 0),\n06 \n07 \n08    PRIMARY KEY (Tournament_ID, Placement),\n09 \n10    CONSTRAINT prize_tournament_fk FOREIGN KEY (Tournament_ID)\n11        REFERENCES TOURNAMENT(Tournament_ID)\n12        ON DELETE CASCADE\n13 \n14);\n",
+    "01CREATE TABLE PLAYER\n02(\n03    Player_ID INT PRIMARY KEY IDENTITY(1,1),\n04    First_Name NVARCHAR(50) NOT NULL,\n05    Last_Name NVARCHAR(50) NOT NULL,\n06    Nickname NVARCHAR(50) NOT NULL,\n07    Email NVARCHAR(100) NOT NULL UNIQUE,\n08    Birth_Date DATE NOT NULL,\n09    Salary DECIMAL(10,2) NOT NULL CHECK (Salary > 0),\n10    Team_ID INT NOT NULL,\n11 \n12    CONSTRAINT player_team_fk FOREIGN KEY (Team_ID)\n13        REFERENCES TEAM(Team_ID)\n14);\n",
+    "01CREATE TABLE PLAYER_STATS\n02(\n03    Player_ID INT NOT NULL,\n04    Match_ID INT NOT NULL,\n05    Points_Scored INT NOT NULL CHECK (Points_Scored >= 0),\n06    Assists INT NOT NULL CHECK (Assists >= 0),\n07    Rating DECIMAL(4,2) NOT NULL CHECK (Rating BETWEEN 0 AND 10),\n08 \n09    PRIMARY KEY (Player_ID, Match_ID),\n10 \n11    CONSTRAINT player_stats_player_fk FOREIGN KEY (Player_ID)\n12        REFERENCES PLAYER(Player_ID),\n13 \n14    CONSTRAINT player_stats_match_fk FOREIGN KEY (Match_ID)\n15        REFERENCES MATCHES(Match_ID)\n16    \n17);\n"
+  ],
+  "dml": [
+    "01INSERT INTO GAME (Title, Genre, Publisher)\n02VALUES\n03('Valorant', 'FPS', 'Riot Games'),\n04('FIFA 26', 'Sports', 'EA Sports'),\n05('PUBG Mobile', 'Battle Royale', 'Tencent'),\n06('League of Legends', 'MOBA', 'Riot Games'),\n07('Counter Strike 2', 'FPS', 'Valve');\n",
+    "01INSERT INTO PLAYER\n02(First_Name, Last_Name, Nickname, Email, Birth_Date, Salary, Team_ID)\n03VALUES\n04('Omar', 'Ali', 'Shadow', 'shadow@email.com', '2002-05-10', 5000, 1),\n05('Adam', 'Khaled', 'Ace', 'ace@email.com', '2001-08-15', 4500, 1),\n06('James', 'Wilson', 'Joker', 'joker@email.com', '2003-02-20', 4000, 2),\n07('Daniel', 'Lee', 'Dragon', 'dragon@email.com', '2002-11-12', 4200, 2),\n08('Lucas', 'Martin', 'Wolf', 'wolf@email.com', '2001-04-18', 4800, 3),\n09('Noah', 'Smith', 'Ghost', 'ghost@email.com', '2003-09-25', 3900, 3),\n10('Leo', 'Brown', 'Phoenix', 'phoenix@email.com', '2002-06-14', 4600, 4),\n11('Ryan', 'Davis', 'Rex', 'rex@email.com', '2001-03-22', 4300, 4),\n12('Ethan', 'Taylor', 'Storm', 'storm@email.com', '2003-12-05', 4100, 5),\n13('Jack', 'Moore', 'Blaze', 'blaze@email.com', '2002-07-19', 4400, 6),\n14('Rami', 'Nasser', 'R4VEN', 'rami.nasser01@mail.com', '2004-05-12', 2500, 1),\n15('Tarek', 'Adel', 'NOVA7', 'tarek.adel02@mail.com', '2003-08-20', 2800, 2),\n16('Sami', 'Fares', 'K1NG', 'sami.fares03@mail.com', '2005-01-15', 2200, 3),\n17('Hassan', 'Younis', 'FROST', 'hassan.younis04@mail.com', '2004-11-03', 2600, 4),\n18('Malik', 'Sherif', 'ORBIT', 'malik.sherif05@mail.com', '2003-03-25', 3000, 5),\n19('Basil', 'Hany', 'ECHO', 'basil.hany06@mail.com', '2005-07-09', 2300, 5),\n20('Nader', 'Ashraf', 'TITAN', 'nader.ashraf07@mail.com', '2004-09-17', 2700, 6),\n21('Amr', 'Sameh', 'ZEROX', 'amr.sameh08@mail.com', '2003-12-01', 2900, 6);\n",
+    "01UPDATE PLAYER\n02SET Salary = 5500\n03WHERE Player_ID = 1;\n",
+    "01DELETE FROM REGISTRATION\n02WHERE Team_ID = 3\n03  AND Tournament_ID = 3;\n"
+  ],
+  "inputDoesNotNavigate": "16",
+  "persistedId": "20251234",
+  "escapeDrawer": true,
+  "fullscreen": false,
+  "exitFullscreen": true,
+  "launchLinks": [
+    "/",
+    "/matches?new=1",
+    "/sql-lab"
+  ],
+  "escapeExit": "/",
+  "dashboard": 7,
+  "sqlLabQueries": 27,
+  "errors": [],
+  "fullscreenNote": "Headless browser did not enter fullscreen through the simulated pointer gesture; the fallback was safe and raised no exceptions."
+}

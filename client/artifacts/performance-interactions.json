@@ -1,0 +1,168 @@
+{
+  "startup": {
+    "headings": [
+      {
+        "text": "Tournament intelligence.",
+        "opacity": "1"
+      },
+      {
+        "text": "ALL SIGNAL.NO LIMITS.",
+        "opacity": "1"
+      },
+      {
+        "text": "6",
+        "opacity": "1"
+      },
+      {
+        "text": "6",
+        "opacity": "1"
+      },
+      {
+        "text": "18",
+        "opacity": "1"
+      },
+      {
+        "text": "19",
+        "opacity": "1"
+      },
+      {
+        "text": "$940K",
+        "opacity": "1"
+      },
+      {
+        "text": "$907K",
+        "opacity": "1"
+      },
+      {
+        "text": "$33K",
+        "opacity": "1"
+      }
+    ],
+    "canvasRunning": "true",
+    "canvasRatio": 1,
+    "blurred": 0,
+    "angleAnimations": 0,
+    "splitResources": []
+  },
+  "pointer": {
+    "domTextMutations": 0,
+    "x": "161px"
+  },
+  "charts": 2,
+  "presentationPause": {
+    "running": "false",
+    "lenisStopped": true,
+    "slides": "01/ 17Cover≡"
+  },
+  "sql": [
+    {
+      "query": 1,
+      "error": false
+    },
+    {
+      "query": 2,
+      "error": false
+    },
+    {
+      "query": 3,
+      "error": false
+    },
+    {
+      "query": 4,
+      "error": false
+    },
+    {
+      "query": 5,
+      "error": false
+    },
+    {
+      "query": 6,
+      "error": false
+    },
+    {
+      "query": 7,
+      "error": false
+    },
+    {
+      "query": 8,
+      "error": false
+    },
+    {
+      "query": 9,
+      "error": false
+    },
+    {
+      "query": 10,
+      "error": false
+    },
+    {
+      "query": 11,
+      "error": false
+    },
+    {
+      "query": 12,
+      "error": false
+    },
+    {
+      "query": 13,
+      "error": false
+    },
+    {
+      "query": 14,
+      "error": false
+    },
+    {
+      "query": 15,
+      "error": false
+    },
+    {
+      "query": 16,
+      "error": false
+    },
+    {
+      "query": 17,
+      "error": false
+    },
+    {
+      "query": 18,
+      "error": false
+    },
+    {
+      "query": 19,
+      "error": false
+    },
+    {
+      "query": 20,
+      "error": false
+    },
+    {
+      "query": 21,
+      "error": false
+    },
+    {
+      "query": 22,
+      "error": false
+    },
+    {
+      "query": 23,
+      "error": false
+    },
+    {
+      "query": 24,
+      "error": false
+    },
+    {
+      "query": 25,
+      "error": false
+    },
+    {
+      "query": 26,
+      "error": false
+    },
+    {
+      "query": 27,
+      "error": false
+    }
+  ],
+  "errors": []
+}

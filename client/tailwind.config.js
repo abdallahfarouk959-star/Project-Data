@@ -1,0 +1,2 @@
+/** @type {import('tailwindcss').Config} */
+export default { content: ['./index.html', './src/**/*.{ts,tsx}'], theme: { extend: { colors: { ink: '#080B14', panel: '#111726', line: '#263047', cyan: '#00F2FE', violet: '#7F00FF', magenta: '#FF007A', lime: '#00FF87', mint: '#00FF87' }, fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'], display: ['Space Grotesk', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] } } }, plugins: [] };

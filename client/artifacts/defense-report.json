@@ -1,0 +1,197 @@
+{
+  "slides": [
+    {
+      "title": "CLUTCHGRID",
+      "bodyLength": 280,
+      "diagramEntities": 0,
+      "diagramTables": 0,
+      "diagramImages": 0,
+      "viewportHeight": null
+    },
+    {
+      "title": "One circuit. A connected world.",
+      "bodyLength": 671,
+      "diagramEntities": 0,
+      "diagramTables": 0,
+      "diagramImages": 0,
+      "viewportHeight": null
+    },
+    {
+      "title": "Structure behind every clutch.",
+      "bodyLength": 538,
+      "diagramEntities": 0,
+      "diagramTables": 0,
+      "diagramImages": 0,
+      "viewportHeight": null
+    },
+    {
+      "title": "A focused operational scope.",
+      "bodyLength": 445,
+      "diagramEntities": 0,
+      "diagramTables": 0,
+      "diagramImages": 0,
+      "viewportHeight": null
+    },
+    {
+      "title": "Model the world before the tables.",
+      "bodyLength": 891,
+      "diagramEntities": 0,
+      "diagramTables": 0,
+      "diagramImages": 0,
+      "viewportHeight": null
+    },
+    {
+      "title": "Explore the conceptual network.",
+      "bodyLength": 1435,
+      "diagramEntities": 8,
+      "diagramTables": 0,
+      "diagramImages": 0,
+      "viewportHeight": 651.8125
+    },
+    {
+      "title": "From relationships to keys.",
+      "bodyLength": 685,
+      "diagramEntities": 0,
+      "diagramTables": 0,
+      "diagramImages": 0,
+      "viewportHeight": null
+    },
+    {
+      "title": "Trace every foreign key.",
+      "bodyLength": 2003,
+      "diagramEntities": 0,
+      "diagramTables": 12,
+      "diagramImages": 0,
+      "viewportHeight": 651.8125
+    },
+    {
+      "title": "A model becomes a database.",
+      "bodyLength": 796,
+      "diagramEntities": 0,
+      "diagramTables": 0,
+      "diagramImages": 0,
+      "viewportHeight": null
+    },
+    {
+      "title": "Define structure. Enforce integrity.",
+      "bodyLength": 603,
+      "diagramEntities": 0,
+      "diagramTables": 0,
+      "diagramImages": 0,
+      "viewportHeight": null
+    },
+    {
+      "title": "Integrity, expressed in T-SQL.",
+      "bodyLength": 1017,
+      "diagramEntities": 0,
+      "diagramTables": 0,
+      "diagramImages": 0,
+      "viewportHeight": null
+    },
+    {
+      "title": "Populate. Maintain. Refine.",
+      "bodyLength": 701,
+      "diagramEntities": 0,
+      "diagramTables": 0,
+      "diagramImages": 0,
+      "viewportHeight": null
+    },
+    {
+      "title": "Every change has a target.",
+      "bodyLength": 690,
+      "diagramEntities": 0,
+      "diagramTables": 0,
+      "diagramImages": 0,
+      "viewportHeight": null
+    },
+    {
+      "title": "Ask better competitive questions.",
+      "bodyLength": 841,
+      "diagramEntities": 0,
+      "diagramTables": 0,
+      "diagramImages": 0,
+      "viewportHeight": null
+    },
+    {
+      "title": "From SQL to a live result set.",
+      "bodyLength": 1071,
+      "diagramEntities": 0,
+      "diagramTables": 0,
+      "diagramImages": 0,
+      "viewportHeight": null
+    },
+    {
+      "title": "Five minds. One command grid.",
+      "bodyLength": 479,
+      "diagramEntities": 0,
+      "diagramTables": 0,
+      "diagramImages": 0,
+      "viewportHeight": null
+    },
+    {
+      "title": "THANK YOU",
+      "bodyLength": 276,
+      "diagramEntities": 0,
+      "diagramTables": 0,
+      "diagramImages": 0,
+      "viewportHeight": null
+    }
+  ],
+  "erd": {
+    "entities": 8,
+    "relationships": 9,
+    "ovals": 46,
+    "transform": "matrix(0.3565,0,0,0.3565,178.4033,47.09207)",
+    "selection": {
+      "title": "PLAYER",
+      "highlighted": 2,
+      "inspector": "CHEN NOTATION / INSPECTOR\nPLAYER\nSTRONG ENTITY\nPRIMARY KEY\nPlayer_ID\nATTRIBUTES\nPlayer_ID\nPK\nName\nFirst_Name + Last_Name\nNickname\nSIMPLE\nEmail\nSIMPLE\nBirth_Date\nSIMPLE\nAge\nDERIVED\nSalary\nSIMPLE\nPARTICIPATION & INTEGRITY\n\nTotal participation in Plays_For: one mandatory Team_ID.\n\nComposite Name is stored as First_Name and Last_Name.\n\nAge is derived from Birth_Date; it is not stored.\n\nEmail UNIQUE; Salary > 0; match participation must follow the roster (query 27).\n\nCONNECTED RELATIONSHIPS\n\nPlays_For \u00c2\u00b7 1:N\nTEAM \u00e2\u2020\u2019 PLAYER\n\nPlays_In \u00c2\u00b7 M:N\nPLAYER \u00e2\u2020\u2019 MATCHES\nAttributes: Points_Scored, Assists, Rating\n\nCLEAR SELECTION \u00c3\u2014"
+    },
+    "toggle": 0,
+    "zoom": "110%"
+  },
+  "schema": {
+    "tables": 12,
+    "fks": 13,
+    "highlighted": 1,
+    "inspector": "SQL SERVER / TABLE INSPECTOR\nPRIZE\nWEAK TABLE\nCHECK\nON DELETE CASCADE\nPRIMARY KEY\n(Tournament_ID, Placement)\nEXACT COLUMNS / FINAL DDL\nTournament_ID\nINT \u00c2\u00b7 NOT NULL\nPK FK\nPlacement\nINT \u00c2\u00b7 NOT NULL\nPK\nCHECK (Placement IN (1, 2, 3))\nAmount\nDECIMAL(10,2) \u00c2\u00b7 NOT NULL\nCHECK (Amount > 0)\nINCOMING / OUTGOING FOREIGN KEYS\n\nPRIZE.Tournament_ID\n\u00e2\u2020\u2019 TOURNAMENT.Tournament_ID\nON DELETE CASCADE\n\nCLEAR SELECTION \u00c3\u2014"
+  },
+  "queries": [
+    {
+      "tab": "[24] Tournament Financial Balance",
+      "result": "6 ROWS / 0.20 MS\nTOURNAMENT\tSPONSORSHIP INCOME\tPRIZE POOL\tBALANCE\nWorld Valorant Championship\t$185,000\t$175,000\t$10,000\nFIFA Champions Cup\t$145,000\t$140,000\t$5,000\nPUBG Global Tournament\t$160,000\t$157,000\t$3,000\nLeague Masters\t$125,000\t$120,000\t$5,000\nCS2 World Series\t$215,000\t$210,000\t$5,000\nValorant Winter Cup\t$110,000\t$105,000\t$5,000",
+      "error": false
+    },
+    {
+      "tab": "[14] Team Win-Rate Standings",
+      "result": "6 ROWS / 0.10 MS\nTEAM\tMATCHES PLAYED\tWINS\tLOSSES\tWIN RATE PERCENT\tTOTAL SCORE\nFalcons\t8\t5\t3\t62.5\t13\nVitality\t7\t4\t3\t57.14\t10\nNAVI\t6\t3\t3\t50\t10\nFURIA\t7\t3\t4\t42.86\t9\nTeam Liquid\t5\t3\t2\t60\t8\nG2 Esports\t5\t1\t4\t20\t6",
+      "error": false
+    },
+    {
+      "tab": "[09] Top 5 Rated Players",
+      "result": "5 ROWS / 0.20 MS\nNICKNAME\tTEAM\tMATCHES PLAYED\tAVG RATING\tTOTAL POINTS\tTOTAL ASSISTS\nDragon\tNAVI\t6\t8.67\t120\t38\nTITAN\tFURIA\t7\t8.63\t149\t45\nR4VEN\tFalcons\t8\t8.58\t155\t54\nPhoenix\tTeam Liquid\t5\t8.52\t106\t36\nBlaze\tFURIA\t7\t8.49\t158\t41",
+      "error": false
+    },
+    {
+      "tab": "[26] Data Quality Integrity Check",
+      "result": "0 ROWS / 0.20 MS\nPASSED / ZERO ANOMALIES\nPASSED / No integrity anomalies.",
+      "error": false
+    }
+  ],
+  "mobileErd": {
+    "width": 390,
+    "scrollWidth": 390,
+    "svg": 410
+  },
+  "spaceNavigation": "02",
+  "reduced": {
+    "progressAnimation": "none",
+    "packetTweens": 0
+  },
+  "errors": [],
+  "notes": [
+    "Live SQL Server was unavailable; signature queries were executed using the preserved standalone adapter.",
+    "Diagram images have been replaced with native React/SVG geometry.",
+    "Screenshots are review artifacts; current diagram layout includes final spacing refinements."
+  ]
+}

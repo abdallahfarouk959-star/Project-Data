@@ -1,0 +1,23 @@
+/* CLUTCHGRID — artwork stays legible on both obsidian and telemetry glass. */
+.brand-artwork{display:block;flex:none;line-height:0;mix-blend-mode:screen}
+.brand-artwork img{display:block;width:100%;height:100%;object-fit:contain;transition:filter .3s ease;filter:drop-shadow(0 0 7px #00F2FE12)}
+.brand:hover .brand-artwork img,.brand:focus-visible .brand-artwork img{filter:drop-shadow(-3px 0 10px #00F2FE44) drop-shadow(3px 0 10px #FF007A44)}
+.sidebar .sidebar-brand{display:flex;flex-direction:column;gap:13px;padding:0 8px;text-align:center;letter-spacing:normal}
+.sidebar-brand .brand-artwork{width:100%;max-width:192px;height:auto;aspect-ratio:1478/721}
+.sidebar-brand .brand-subtitle{display:block;margin:0;color:#94aac8;font:500 6px/1.6 'JetBrains Mono',monospace;letter-spacing:.14em;white-space:nowrap}
+.sidebar .sidebar-rule{margin-top:24px}
+.deck-brand{gap:10px;white-space:nowrap;padding:0}
+.deck-brand .brand-artwork{width:36px;height:36px}
+.deck-brand .brand-wordmark{font:600 17px 'Space Grotesk',sans-serif;letter-spacing:.02em;color:#e4f7ff}
+.deck-overview .deck-hero-logo{width:clamp(200px,22vw,310px);height:auto;aspect-ratio:1478/721;margin:0 0 22px}
+.deck-overview .deck-title-block h1{font-size:clamp(30px,3.4vw,50px);letter-spacing:.01em}
+.deck-overview .deck-title-block p{font:500 9px/1.8 'JetBrains Mono',monospace;letter-spacing:.2em;color:var(--cyan)}
+.deck-watermark{font:500 8px 'JetBrains Mono',monospace;letter-spacing:.12em;color:#9abbd4;padding-right:12px;border-right:1px solid #263047}
+.deck-key-help{flex-wrap:wrap;align-items:center;row-gap:5px}
+.orbit-core.clutchgrid-orbit{display:flex;align-items:center;flex-direction:column;letter-spacing:normal}
+.clutchgrid-orbit .brand-artwork{width:128px;height:128px}
+.clutchgrid-orbit small{margin-top:8px;font-size:6px;letter-spacing:.16em}
+@media(max-width:1200px){.sidebar-brand .brand-subtitle{font-size:5px;letter-spacing:.1em}.deck-overview .deck-hero-logo{width:230px}}
+@media(max-width:860px){.sidebar .sidebar-brand{gap:0;padding:0}.sidebar .sidebar-brand .brand-artwork{width:43px;height:43px;aspect-ratio:1}.sidebar .sidebar-brand .brand-subtitle{display:none}.sidebar .sidebar-rule{margin:0}.deck-brand .brand-artwork{width:30px;height:30px}.deck-brand .brand-wordmark{display:inline!important;font-size:14px}.deck-overview .deck-hero-logo{width:225px;margin-bottom:20px}}
+@media(max-width:600px){.deck-brand{gap:5px}.deck-brand .brand-artwork{width:26px;height:26px}.deck-brand .brand-wordmark{font-size:11px;letter-spacing:0}.deck-overview .deck-hero-logo{width:min(250px,85%);margin-bottom:20px}.deck-overview .deck-title-block h1{font-size:31px}.deck-overview .deck-title-block p{font-size:7px;letter-spacing:.13em}.deck-actions{gap:6px}.deck-actions>button{font-size:6px}.deck-db{font-size:5px}.deck-top{padding-inline:10px}}
+@media(prefers-reduced-motion:reduce){.brand-artwork img{transition:none}}

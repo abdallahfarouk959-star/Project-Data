@@ -1,0 +1,250 @@
+{
+  "fullscreenApi": {
+    "error": "not granted"
+  },
+  "escapeFullscreen": {
+    "fullscreen": false,
+    "path": "/"
+  },
+  "layout": [
+    {
+      "slide": "01",
+      "width": 1366,
+      "scroll": 1366,
+      "stageWidth": 1366,
+      "stageScroll": 1366
+    },
+    {
+      "slide": "02",
+      "width": 1366,
+      "scroll": 1366,
+      "stageWidth": 1366,
+      "stageScroll": 1366
+    },
+    {
+      "slide": "03",
+      "width": 1366,
+      "scroll": 1366,
+      "stageWidth": 1366,
+      "stageScroll": 1366
+    },
+    {
+      "slide": "04",
+      "width": 1366,
+      "scroll": 1366,
+      "stageWidth": 1366,
+      "stageScroll": 1366
+    },
+    {
+      "slide": "05",
+      "width": 1366,
+      "scroll": 1366,
+      "stageWidth": 1366,
+      "stageScroll": 1366
+    },
+    {
+      "slide": "06",
+      "width": 1366,
+      "scroll": 1366,
+      "stageWidth": 1366,
+      "stageScroll": 1366
+    },
+    {
+      "slide": "07",
+      "width": 1366,
+      "scroll": 1366,
+      "stageWidth": 1366,
+      "stageScroll": 1366
+    },
+    {
+      "slide": "08",
+      "width": 1366,
+      "scroll": 1366,
+      "stageWidth": 1366,
+      "stageScroll": 1366
+    },
+    {
+      "slide": "09",
+      "width": 1366,
+      "scroll": 1366,
+      "stageWidth": 1351,
+      "stageScroll": 1351
+    },
+    {
+      "slide": "10",
+      "width": 1366,
+      "scroll": 1366,
+      "stageWidth": 1366,
+      "stageScroll": 1366
+    },
+    {
+      "slide": "11",
+      "width": 1366,
+      "scroll": 1366,
+      "stageWidth": 1366,
+      "stageScroll": 1366
+    },
+    {
+      "slide": "12",
+      "width": 1366,
+      "scroll": 1366,
+      "stageWidth": 1366,
+      "stageScroll": 1366
+    },
+    {
+      "slide": "13",
+      "width": 1366,
+      "scroll": 1366,
+      "stageWidth": 1366,
+      "stageScroll": 1366
+    },
+    {
+      "slide": "14",
+      "width": 1366,
+      "scroll": 1366,
+      "stageWidth": 1366,
+      "stageScroll": 1366
+    },
+    {
+      "slide": "15",
+      "width": 1366,
+      "scroll": 1366,
+      "stageWidth": 1366,
+      "stageScroll": 1366
+    },
+    {
+      "slide": "16",
+      "width": 1366,
+      "scroll": 1366,
+      "stageWidth": 1351,
+      "stageScroll": 1351
+    },
+    {
+      "slide": "17",
+      "width": 1366,
+      "scroll": 1366,
+      "stageWidth": 1351,
+      "stageScroll": 1351
+    },
+    {
+      "slide": "01",
+      "width": 390,
+      "scroll": 390,
+      "stageWidth": 390,
+      "stageScroll": 390
+    },
+    {
+      "slide": "02",
+      "width": 390,
+      "scroll": 390,
+      "stageWidth": 390,
+      "stageScroll": 390
+    },
+    {
+      "slide": "03",
+      "width": 390,
+      "scroll": 390,
+      "stageWidth": 390,
+      "stageScroll": 390
+    },
+    {
+      "slide": "04",
+      "width": 390,
+      "scroll": 390,
+      "stageWidth": 390,
+      "stageScroll": 390
+    },
+    {
+      "slide": "05",
+      "width": 390,
+      "scroll": 390,
+      "stageWidth": 390,
+      "stageScroll": 390
+    },
+    {
+      "slide": "06",
+      "width": 390,
+      "scroll": 390,
+      "stageWidth": 390,
+      "stageScroll": 390
+    },
+    {
+      "slide": "07",
+      "width": 390,
+      "scroll": 390,
+      "stageWidth": 390,
+      "stageScroll": 390
+    },
+    {
+      "slide": "08",
+      "width": 390,
+      "scroll": 390,
+      "stageWidth": 390,
+      "stageScroll": 390
+    },
+    {
+      "slide": "09",
+      "width": 390,
+      "scroll": 390,
+      "stageWidth": 390,
+      "stageScroll": 390
+    },
+    {
+      "slide": "10",
+      "width": 390,
+      "scroll": 390,
+      "stageWidth": 390,
+      "stageScroll": 390
+    },
+    {
+      "slide": "11",
+      "width": 390,
+      "scroll": 390,
+      "stageWidth": 390,
+      "stageScroll": 390
+    },
+    {
+      "slide": "12",
+      "width": 390,
+      "scroll": 390,
+      "stageWidth": 390,
+      "stageScroll": 390
+    },
+    {
+      "slide": "13",
+      "width": 390,
+      "scroll": 390,
+      "stageWidth": 390,
+      "stageScroll": 390
+    },
+    {
+      "slide": "14",
+      "width": 390,
+      "scroll": 390,
+      "stageWidth": 390,
+      "stageScroll": 390
+    },
+    {
+      "slide": "15",
+      "width": 390,
+      "scroll": 390,
+      "stageWidth": 390,
+      "stageScroll": 390
+    },
+    {
+      "slide": "16",
+      "width": 390,
+      "scroll": 390,
+      "stageWidth": 390,
+      "stageScroll": 390
+    },
+    {
+      "slide": "17",
+      "width": 390,
+      "scroll": 390,
+      "stageWidth": 390,
+      "stageScroll": 390
+    }
+  ],
+  "errors": []
+}

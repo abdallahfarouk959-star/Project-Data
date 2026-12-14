@@ -1,0 +1,252 @@
+{
+  "dashboard": {
+    "metrics": [
+      "6",
+      "6",
+      "18",
+      "19",
+      "$940K",
+      "$907K",
+      "$33K"
+    ],
+    "mode": "STANDALONE DEMO MODE",
+    "undefinedLabels": false
+  },
+  "rgb": "103.996deg",
+  "rgbAfter": "115.324deg",
+  "tournamentTabs": [
+    "Registrations",
+    "Sponsors & budget",
+    "Prizes & podium",
+    "Schedule & bracket"
+  ],
+  "matchWizard": {
+    "fields": 6,
+    "scores": 2,
+    "focusInside": true,
+    "lenisStopped": true
+  },
+  "matchStats": 18,
+  "teamTabs": [
+    {
+      "tab": "Teams & standings",
+      "rows": 6
+    },
+    {
+      "tab": "Players & payroll",
+      "rows": 18
+    },
+    {
+      "tab": "Referees",
+      "rows": 5
+    },
+    {
+      "tab": "Games",
+      "rows": 5
+    },
+    {
+      "tab": "Sponsors",
+      "rows": 5
+    }
+  ],
+  "sql": [
+    {
+      "query": 1,
+      "heading": "12 rows returned",
+      "error": null
+    },
+    {
+      "query": 2,
+      "heading": "6 rows returned",
+      "error": null
+    },
+    {
+      "query": 3,
+      "heading": "2 rows returned",
+      "error": null
+    },
+    {
+      "query": 4,
+      "heading": "2 rows returned",
+      "error": null
+    },
+    {
+      "query": 5,
+      "heading": "2 rows returned",
+      "error": null
+    },
+    {
+      "query": 6,
+      "heading": "3 rows returned",
+      "error": null
+    },
+    {
+      "query": 7,
+      "heading": "5 rows returned",
+      "error": null
+    },
+    {
+      "query": 8,
+      "heading": "3 rows returned",
+      "error": null
+    },
+    {
+      "query": 9,
+      "heading": "5 rows returned",
+      "error": null
+    },
+    {
+      "query": 10,
+      "heading": "1 rows returned",
+      "error": null
+    },
+    {
+      "query": 11,
+      "heading": "6 rows returned",
+      "error": null
+    },
+    {
+      "query": 12,
+      "heading": "6 rows returned",
+      "error": null
+    },
+    {
+      "query": 13,
+      "heading": "4 rows returned",
+      "error": null
+    },
+    {
+      "query": 14,
+      "heading": "6 rows returned",
+      "error": null
+    },
+    {
+      "query": 15,
+      "heading": "4 rows returned",
+      "error": null
+    },
+    {
+      "query": 16,
+      "heading": "4 rows returned",
+      "error": null
+    },
+    {
+      "query": 17,
+      "heading": "10 rows returned",
+      "error": null
+    },
+    {
+      "query": 18,
+      "heading": "12 rows returned",
+      "error": null
+    },
+    {
+      "query": 19,
+      "heading": "2 rows returned",
+      "error": null
+    },
+    {
+      "query": 20,
+      "heading": "5 rows returned",
+      "error": null
+    },
+    {
+      "query": 21,
+      "heading": "1 rows returned",
+      "error": null
+    },
+    {
+      "query": 22,
+      "heading": "6 rows returned",
+      "error": null
+    },
+    {
+      "query": 23,
+      "heading": "3 rows returned",
+      "error": null
+    },
+    {
+      "query": 24,
+      "heading": "6 rows returned",
+      "error": null
+    },
+    {
+      "query": 25,
+      "heading": "3 rows returned",
+      "error": null
+    },
+    {
+      "query": 26,
+      "heading": "0 rows returned",
+      "error": null
+    },
+    {
+      "query": 27,
+      "heading": "0 rows returned",
+      "error": null
+    }
+  ],
+  "sqlCategory": {
+    "count": 7,
+    "selected": "02 // Players & Payroll"
+  },
+  "slides": [
+    {
+      "proofRows": 0,
+      "title": "Competition, captured clearly.",
+      "diagram": null,
+      "brokenImage": false
+    },
+    {
+      "proofRows": 0,
+      "title": "The mini-world, modeled.",
+      "diagram": "/assets/erd-diagram.jpg",
+      "brokenImage": false
+    },
+    {
+      "proofRows": 0,
+      "title": "Every relationship has a key.",
+      "diagram": "/assets/relational-schema.jpg",
+      "brokenImage": false
+    },
+    {
+      "proofRows": 13,
+      "title": "Integrity by design.",
+      "diagram": null,
+      "brokenImage": false
+    },
+    {
+      "proofRows": 0,
+      "title": "A snapshot with a story.",
+      "diagram": null,
+      "brokenImage": false
+    },
+    {
+      "proofRows": 0,
+      "title": "Take the system for a run.",
+      "diagram": null,
+      "brokenImage": false
+    }
+  ],
+  "zoom": "120%",
+  "mobile": {
+    "width": 390,
+    "contentWidth": 390,
+    "clientWidth": 390,
+    "navIndices": 5
+  },
+  "reducedMotion": {
+    "lenis": false,
+    "animation": "none",
+    "metrics": [
+      "6",
+      "6",
+      "18",
+      "19",
+      "$940K",
+      "$907K",
+      "$33K"
+    ]
+  },
+  "errors": []
+}
