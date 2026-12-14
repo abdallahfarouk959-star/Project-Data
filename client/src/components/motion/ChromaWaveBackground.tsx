@@ -38,12 +38,13 @@ export function ChromaWaveBackground() {
     let width = 0, height = 0, running = false, last = 0, time = 0, emit = 0;
     let grid: HTMLCanvasElement | undefined;
     let spectrum: CanvasGradient;
+    let bloomExtent = 0;
     const draw = (dt: number) => {
       time += dt;
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
       ctx.clearRect(0, 0, width, height);
       blooms.forEach((sprite, index) => {
-        const size = Math.max(width, height) * (.72 + index * .07);
+        const size = bloomExtent * (.72 + index * .07);
         const x = width * (.2 + index * .2 + Math.sin(time * .09 + index * 1.8) * .19);
         const y = height * (.38 + Math.cos(time * .08 + index * 1.7) * .32);
         ctx.globalAlpha = .28;
@@ -52,7 +53,9 @@ export function ChromaWaveBackground() {
       if (grid) { ctx.globalAlpha = 1; ctx.drawImage(grid, 0, 0, width, height); }
       const mouse = pointer.current;
       mouse.energy = mouse.energy < .015 ? 0 : mouse.energy * Math.exp(-dt * 2.8);
-      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = spectrum;
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 1.5;
       for (let layer = 0; layer < 6; layer++) {
         const path = new Path2D();
         const band = .12 + layer * .15;
@@ -66,10 +69,10 @@ export function ChromaWaveBackground() {
           }
           if (x === -24) path.moveTo(x, y); else path.lineTo(x, y);
         }
-        ctx.strokeStyle = spectrum; ctx.lineCap = 'round';
-        ctx.globalAlpha = .18; ctx.lineWidth = 20; ctx.stroke(path);
-        ctx.globalAlpha = .55 + Math.sin(time * .45 + layer) * .15; ctx.lineWidth = 2.3 + layer % 2 * .5; ctx.stroke(path);
+        ctx.globalAlpha = .55 + Math.sin(time * .45 + layer) * .15;
+        ctx.stroke(path);
       }
+      ctx.globalCompositeOperation = 'lighter';
       for (let index = 0; index < 10; index++) {
         const vertical = index % 3 === 0;
         const color = index % 4;
@@ -110,14 +113,18 @@ export function ChromaWaveBackground() {
     };
     const resize = () => {
       width = window.innerWidth; height = window.innerHeight;
-      const ratio = 1;
-      element.width = Math.round(width * ratio); element.height = Math.round(height * ratio);
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      bloomExtent = Math.min(860, Math.max(width, height));
+      element.width = Math.max(1, Math.round(width * .65));
+      element.height = Math.max(1, Math.round(height * .65));
+      const scaleX = element.width / Math.max(1, width);
+      const scaleY = element.height / Math.max(1, height);
+      ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
       spectrum = ctx.createLinearGradient(0, 0, width, height);
       [...colors, colors[0]].forEach((color, index) => spectrum.addColorStop(index / 4, color));
       grid = document.createElement('canvas');
-      grid.width = width; grid.height = height;
+      grid.width = element.width; grid.height = element.height;
       const gridContext = grid.getContext('2d')!;
+      gridContext.setTransform(scaleX, 0, 0, scaleY, 0, 0);
       gridContext.strokeStyle = 'rgba(0,242,254,.06)'; gridContext.lineWidth = 1;
       gridContext.beginPath();
       for (let x = 0; x < width; x += 72) { gridContext.moveTo(x, 0); gridContext.lineTo(x, height); }

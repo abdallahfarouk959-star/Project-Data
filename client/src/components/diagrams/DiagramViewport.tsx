@@ -9,77 +9,95 @@ export function DiagramViewport({ children, label, width, height, toolbar, inspe
   const layer = useRef<SVGGElement>(null);
   const [size, setSize] = useState({ width: 1000, height: 600 });
   const sizeRef = useRef(size);
-  const [zoom, setZoom] = useState(1);
-  const transform = useRef<Transform>({ x: 0, y: 0, zoom: 1 });
+  const [committed, setCommitted] = useState<Transform>({ x: 0, y: 0, zoom: 1 });
+  const { zoom } = committed;
+  const transform = useRef(committed);
+  const animateFit = useRef(false);
+  const frame = useRef<number>();
+  const wheelBounds = useRef<DOMRect>();
   const gesture = useRef<{ x: number; y: number; startX: number; startY: number; moved: boolean }>();
   const didDrag = useRef(false);
   const reduced = useReducedMotion();
   const pattern = useId().replace(/:/g, '');
-  const context = useRef<gsap.Context>();
   const flow = useRef<gsap.core.Timeline>();
   const resumeTimer = useRef<number>();
-  const pauseFlow = useCallback((delay: number) => {
+  const settle = useCallback(() => {
     window.clearTimeout(resumeTimer.current);
-    flow.current?.pause();
-    resumeTimer.current = window.setTimeout(() => {
-      resumeTimer.current = undefined;
-      if (!gesture.current?.moved) flow.current?.resume();
-    }, delay);
+    resumeTimer.current = undefined;
+    wheelBounds.current = undefined;
+    if (gesture.current?.moved) return;
+    setCommitted(transform.current);
+    flow.current?.resume();
   }, []);
   const endGesture = () => {
+    const moved = gesture.current?.moved;
     gesture.current = undefined;
-    if (resumeTimer.current === undefined) flow.current?.resume();
+    if (moved) settle();
   };
-  const base = Math.min((size.width - 60) / width, (size.height - 60) / height);
-  const apply = useCallback((next: Transform, animate = false) => {
-    if (animate || next.zoom !== transform.current.zoom) pauseFlow(animate ? 300 : 150);
-    if (next.zoom !== transform.current.zoom) setZoom(next.zoom);
+  const apply = useCallback((next: Transform, mode: 'drag' | 'wheel' | 'fit' | 'step' = 'step') => {
     transform.current = next;
-    const current = sizeRef.current;
-    const scale = Math.min((current.width - 60) / width, (current.height - 60) / height) * next.zoom;
-    if (layer.current) {
-      gsap.killTweensOf(layer.current);
-      const values = { x: next.x, y: next.y, scale, svgOrigin: '0 0' };
-      if (animate && !reduced && context.current) context.current.add(() => gsap.to(layer.current, { ...values, duration: .3, ease: 'power3.out' }));
-      else gsap.set(layer.current, values);
+    animateFit.current = mode === 'fit' && !reduced;
+    if (mode !== 'drag') {
+      window.clearTimeout(resumeTimer.current);
+      if (mode !== 'wheel') {
+        wheelBounds.current = undefined;
+        setCommitted(next);
+      }
+      flow.current?.pause();
+      resumeTimer.current = window.setTimeout(settle, mode === 'fit' ? 300 : 120);
     }
-  }, [width, height, reduced, pauseFlow]);
+    if (frame.current !== undefined) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = undefined;
+      const node = layer.current;
+      if (!node) return;
+      const { x, y, zoom } = transform.current;
+      const size = sizeRef.current;
+      const scale = Math.min((size.width - 60) / width, (size.height - 60) / height) * zoom;
+      if (animateFit.current || node.style.transition) node.style.transition = animateFit.current ? 'transform .3s ease-out' : '';
+      node.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+    });
+  }, [width, height, settle, reduced]);
   const fit = useCallback(() => {
     const s = sizeRef.current, scale = Math.min((s.width - 60) / width, (s.height - 60) / height);
-    apply({ x: (s.width - width * scale) / 2, y: (s.height - height * scale) / 2, zoom: 1 }, true);
+    apply({ x: (s.width - width * scale) / 2, y: (s.height - height * scale) / 2, zoom: 1 }, 'fit');
   }, [width, height, apply]);
-  const zoomAt = useCallback((value: number, x?: number, y?: number) => {
+  const zoomAt = useCallback((value: number, anchor?: { x: number; y: number }) => {
     const previous = transform.current, next = Math.max(.5, Math.min(1.8, value));
-    const px = x ?? sizeRef.current.width / 2, py = y ?? sizeRef.current.height / 2;
+    const px = anchor?.x ?? sizeRef.current.width / 2, py = anchor?.y ?? sizeRef.current.height / 2;
     const ratio = next / previous.zoom;
-    apply({ x: px - (px - previous.x) * ratio, y: py - (py - previous.y) * ratio, zoom: next });
+    apply({ x: px - (px - previous.x) * ratio, y: py - (py - previous.y) * ratio, zoom: next }, anchor ? 'wheel' : 'step');
   }, [apply]);
   useEffect(() => {
-    context.current = gsap.context(() => {}, root);
+    const element = svg.current;
+    if (!element) return;
     const observer = new ResizeObserver(entries => {
       const rect = entries[0].contentRect;
       const next = { width: Math.max(250, rect.width), height: Math.max(280, rect.height) };
       sizeRef.current = next; setSize(next); fit();
     });
-    if (svg.current) observer.observe(svg.current);
+    const wheel = (event: WheelEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (gesture.current) return;
+      const rect = wheelBounds.current ??= element.getBoundingClientRect();
+      zoomAt(transform.current.zoom * Math.exp(-event.deltaY * .0015), {
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top
+      });
+    };
+    observer.observe(element);
+    element.addEventListener('wheel', wheel, { passive: false });
     return () => {
       observer.disconnect();
+      element.removeEventListener('wheel', wheel);
+      if (frame.current !== undefined) cancelAnimationFrame(frame.current);
+      frame.current = undefined;
       window.clearTimeout(resumeTimer.current);
       resumeTimer.current = undefined;
-      context.current?.revert();
+      wheelBounds.current = undefined;
     };
-  }, [fit]);
-  useEffect(() => {
-    const element = svg.current;
-    if (!element) return;
-    const wheel = (event: WheelEvent) => {
-      event.preventDefault(); event.stopPropagation();
-      const rect = element.getBoundingClientRect();
-      zoomAt(transform.current.zoom * Math.exp(-event.deltaY * .0015), event.clientX - rect.left, event.clientY - rect.top);
-    };
-    element.addEventListener('wheel', wheel, { passive: false });
-    return () => element.removeEventListener('wheel', wheel);
-  }, [zoomAt]);
+  }, [fit, zoomAt]);
   useEffect(() => {
     const ctx = gsap.context(() => {
       if (reduced) return;
@@ -103,7 +121,7 @@ export function DiagramViewport({ children, label, width, height, toolbar, inspe
     return () => { flow.current = undefined; ctx.revert(); };
   }, [selection, reduced]);
   return <div ref={root} className="diagram-engine" data-lenis-prevent>
-    <div className="diagram-toolbar"><div className="diagram-mode">{toolbar}<span className="diagram-zoom-label">{Math.round(zoom * 100)}%</span></div><div className="diagram-tools"><button aria-label={`Zoom out ${label}`} disabled={zoom <= .5} onClick={() => zoomAt(zoom - .1)}>−</button><button aria-label={`Zoom in ${label}`} disabled={zoom >= 1.8} onClick={() => zoomAt(zoom + .1)}>+</button><button onClick={fit}>FIT VIEW</button></div></div>
+    <div className="diagram-toolbar"><div className="diagram-mode">{toolbar}<span className="diagram-zoom-label">{Math.round(zoom * 100)}%</span></div><div className="diagram-tools"><button aria-label={`Zoom out ${label}`} disabled={zoom <= .5} onClick={() => zoomAt(transform.current.zoom - .1)}>−</button><button aria-label={`Zoom in ${label}`} disabled={zoom >= 1.8} onClick={() => zoomAt(transform.current.zoom + .1)}>+</button><button onClick={fit}>FIT VIEW</button></div></div>
     <div className="diagram-workspace"><svg ref={svg} className="diagram-svg" role="group" aria-label={label} viewBox={`0 0 ${size.width} ${size.height}`} tabIndex={0}
       onKeyDown={event => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '-', '=', '0', ' '].includes(event.key)) { event.preventDefault(); event.stopPropagation(); if (event.key === '+' || event.key === '=') zoomAt(transform.current.zoom + .1); else if (event.key === '-') zoomAt(transform.current.zoom - .1); else if (event.key === '0') fit(); else apply({ ...transform.current, x: transform.current.x + (event.key === 'ArrowLeft' ? 35 : event.key === 'ArrowRight' ? -35 : 0), y: transform.current.y + (event.key === 'ArrowUp' ? 35 : event.key === 'ArrowDown' ? -35 : 0) }); } }}
       onPointerDown={event => { if (event.button !== 0) return; gesture.current = { x: event.clientX, y: event.clientY, startX: transform.current.x, startY: transform.current.y, moved: false }; didDrag.current = false; }}
@@ -117,13 +135,13 @@ export function DiagramViewport({ children, label, width, height, toolbar, inspe
           flow.current?.pause();
           event.currentTarget.setPointerCapture(event.pointerId);
         }
-        if (g.moved) apply({ x: g.startX + dx, y: g.startY + dy, zoom: transform.current.zoom });
+        if (g.moved) apply({ x: g.startX + dx, y: g.startY + dy, zoom: transform.current.zoom }, 'drag');
       }}
       onPointerUp={endGesture} onPointerCancel={endGesture} onLostPointerCapture={endGesture}
       onClickCapture={event => { if (didDrag.current) { event.stopPropagation(); didDrag.current = false; } }}>
       <defs><pattern id={pattern} width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#31415d"/></pattern></defs>
       <rect width="100%" height="100%" fill={`url(#${pattern})`}/>
-      <g ref={layer} data-diagram-transform transform={`translate(${transform.current.x} ${transform.current.y}) scale(${base * zoom})`}>{children}</g>
+      <g ref={layer} data-diagram-transform style={{ transformOrigin: '0 0' }}>{children}</g>
     </svg><aside className="diagram-inspector" aria-live="polite" data-lenis-prevent>{inspector}</aside></div>
     <div className="diagram-hint"><span>DRAG TO PAN / WHEEL TO ZOOM / CLICK TO INSPECT</span><span>50–180% · 100% = FIT · KEYS: + − 0 / ARROWS PAN</span></div>
   </div>;

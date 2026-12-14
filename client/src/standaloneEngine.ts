@@ -44,7 +44,7 @@ export async function initializeDemo() {
   } catch { data = clone(seed); persist(); }
   window.addEventListener('storage', event => {
     if (event.key !== STORAGE_KEY || !event.newValue) return;
-    try { const parsed = JSON.parse(event.newValue) as { data?: unknown }; if (validSnapshot(parsed.data)) { data = parsed.data; changed(); } } catch { /* Ignore an incomplete cross-tab write. */ }
+    try { const parsed = JSON.parse(event.newValue) as { data?: unknown }; if (validSnapshot(parsed.data)) { data = parsed.data; changed(); } } catch { return; }
   });
 }
 
@@ -398,7 +398,7 @@ export async function standaloneRequest(path:string,method='GET',body?:unknown):
     const resource=parts[0],table=tableFor[resource];if(!table)errorsRoute(404,'Unknown API resource.');
     if(parts.length===1&&verb==='GET')return collection(resource,url.searchParams);
     if(parts.length===1&&verb==='POST')return{data:insert(resource,body)};
-    if(parts.length>=2&&parts.length<=3){const keys=keysFromPath(resource,parts.slice(1));if(verb==='GET'){const row=requireRow(table,keys);const result={...row};if(table==='PLAYER')result.Age=dateAge(String(result.Birth_Date));if(table==='TOURNAMENT')result.Duration_Days=duration(result.Start_Date,result.End_Date);return{data:outputRow(result)};}if(verb==='PATCH'||verb==='PUT')return{data:patch(resource,keys,body,verb==='PUT')};if(verb==='DELETE'){remove(resource,keys);return undefined;}}
+    if(parts.length>=2&&parts.length<=3){const keys=keysFromPath(resource,parts.slice(1));if(verb==='GET'){const row=requireRow(table,keys);const result={...row};if(table==='PLAYER')result.Age=dateAge(String(result.Birth_Date));if(table==='TOURNAMENT')result.Duration_Days=duration(result.Start_Date,result.End_Date);return{data:outputRow(result)};}if(verb==='PATCH'||verb==='PUT')return{data:patch(resource,keys,body,verb==='PUT')};if(verb==='DELETE'){remove(resource,keys);return { deleted: true };}}
     errorsRoute(404,'API route not found.');
   } catch(error) {
     if((error as Error&{status?:number}).status)throw error;

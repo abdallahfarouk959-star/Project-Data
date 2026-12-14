@@ -20,6 +20,7 @@ export function useLive<T>(load: () => Promise<T>, deps: unknown[] = [], initial
     });
     try {
       const data = await load();
+      if (data == null) throw new Error('The request returned no data.');
       if (id === requestId.current) setResult({ key, data, error: '', pending: false });
     } catch (error) {
       if (id === requestId.current) {

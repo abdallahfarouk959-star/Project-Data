@@ -39,7 +39,18 @@ export function GamingInteractions() {
     let target: HTMLElement | null = null;
     let box: DOMRect | null = null;
     let frame = 0, px = 0, py = 0;
+    const values = new WeakMap<HTMLElement, Record<string, number>>();
+    const update = (card: HTMLElement, last: Record<string, number>, key: string, value: number, unit: 'px' | 'deg') => {
+      if (key in last && Math.abs(last[key] - value) < (unit === 'px' ? .5 : .05)) return;
+      last[key] = value;
+      card.style.setProperty(key, value + unit);
+    };
     const deactivate = () => {
+      const last = active && values.get(active);
+      if (last) {
+        delete last['--tilt-x'];
+        delete last['--tilt-y'];
+      }
       active?.style.removeProperty('--tilt-x');
       active?.style.removeProperty('--tilt-y');
       active?.removeAttribute('data-kinetic-active');
@@ -63,7 +74,7 @@ export function GamingInteractions() {
       if (!active || target !== active) {
         deactivate();
         active = target;
-        active.dataset.kineticCard = '';
+        if (!active.hasAttribute('data-kinetic-card')) active.dataset.kineticCard = '';
         active.dataset.kineticActive = '';
         if (!active.querySelector(':scope > .chroma-spotlight')) {
           for (const name of ['kinetic-border', 'chroma-spotlight']) {
@@ -76,9 +87,15 @@ export function GamingInteractions() {
       }
       box = bounds;
       const x = px - box.left, y = py - box.top;
-      active.style.setProperty('--spot-x', `${x - 240}px`); active.style.setProperty('--spot-y', `${y - 240}px`);
-      active.style.setProperty('--tilt-x', `${-(y / Math.max(1, box.height) - .5) * 7}deg`);
-      active.style.setProperty('--tilt-y', `${(x / Math.max(1, box.width) - .5) * 7}deg`);
+      let last = values.get(active);
+      if (!last) {
+        last = {};
+        values.set(active, last);
+      }
+      update(active, last, '--spotlight-x', x, 'px');
+      update(active, last, '--spotlight-y', y, 'px');
+      update(active, last, '--tilt-x', -(y / Math.max(1, box.height) - .5) * 7, 'deg');
+      update(active, last, '--tilt-y', (x / Math.max(1, box.width) - .5) * 7, 'deg');
     };
     const move = (e: PointerEvent) => {
       if (e.pointerType === 'touch') return;

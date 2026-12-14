@@ -27,13 +27,20 @@ export function TacticalCursor() {
       if (!reduced && visible && !document.hidden && Math.abs(scale - target) > .001) frame = requestAnimationFrame(draw);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(draw); };
-    const hide = () => { visible = false; root.dataset.visible = 'false'; document.documentElement.classList.remove('tactical-active'); cancelAnimationFrame(frame); frame = 0; };
+    const setVisible = (next: boolean) => {
+      visible = next;
+      if (root.dataset.visible === String(next)) return;
+      root.dataset.visible = String(next);
+      document.documentElement.classList.toggle('tactical-active', next);
+    };
+    const hide = () => { setVisible(false); cancelAnimationFrame(frame); frame = 0; };
     const move = (e: PointerEvent) => {
       if (!media.matches || e.pointerType === 'touch') { hide(); return; }
       x = e.clientX; y = e.clientY;
-      visible = true; root.dataset.visible = 'true'; document.documentElement.classList.add('tactical-active');
+      setVisible(true);
       hover = Boolean((e.target as Element)?.closest('button,a,input,select,textarea,[role="button"],[data-interactive],tbody tr,.chroma-card,[data-kinetic-card]'));
-      root.dataset.hover = String(hover); schedule();
+      if (root.dataset.hover !== String(hover)) root.dataset.hover = String(hover);
+      schedule();
     };
     const down = (e: PointerEvent) => {
       move(e);

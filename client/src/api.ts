@@ -12,9 +12,11 @@ export interface ApiCollection<T extends Row = Row> { data: T[]; pagination: Api
 
 export type ConnectionMode = 'live' | 'demo';
 export interface ConnectionState { mode: ConnectionMode; probing: boolean; health?: Health }
-const BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
+const BASE_URL = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '');
+const standaloneOnly = !BASE_URL && typeof window !== 'undefined' &&
+  !['localhost', '127.0.0.1', '[::1]', '::1'].includes(window.location.hostname);
 let adminToken = typeof localStorage === 'undefined' ? '' : localStorage.getItem('arena-admin-token') ?? '';
-let connection: ConnectionState = { mode: 'demo', probing: true };
+let connection: ConnectionState = { mode: 'demo', probing: !standaloneOnly };
 let initialized = false;
 let probePromise: Promise<ConnectionMode> | undefined;
 const subscribers = new Set<() => void>();
@@ -26,21 +28,57 @@ export function useConnectionState() { return useSyncExternalStore(subscribeConn
 export function setAdminToken(token: string) { adminToken = token.trim(); if (typeof localStorage !== 'undefined') { if (adminToken) localStorage.setItem('arena-admin-token', adminToken); else localStorage.removeItem('arena-admin-token'); } }
 export function getAdminToken() { return adminToken; }
 
+class ApiRequestError extends Error {}
+
+async function liveRequest(path: string, method: string, body?: unknown, signal?: AbortSignal): Promise<Row> {
+  const response = await fetch(`${BASE_URL}/api${path}`, {
+    method,
+    signal,
+    headers: {
+      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      ...(adminToken ? { Authorization: `Bearer ${adminToken}` } : {})
+    },
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  if (response.status === 204 && method === 'DELETE') return { deleted: true };
+  const type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
+  if (type !== 'application/json') throw new Error('Expected a JSON API response.');
+  const payload = await response.json();
+  if (!response.ok) {
+    if (response.status >= 400 && response.status < 500 && payload?.error?.message) {
+      throw new ApiRequestError(payload.error.message);
+    }
+    throw new Error(`API unavailable (${response.status})`);
+  }
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload) || !Object.keys(payload).length) {
+    throw new Error('Empty API response.');
+  }
+  if (path === '/system/health' && payload.connected !== true) throw new Error('Database unavailable.');
+  return payload;
+}
+
+async function useStandalone(): Promise<'demo'> {
+  await (await demoEngine()).initializeDemo();
+  if (connection.probing || connection.mode !== 'demo') {
+    publish({ mode: 'demo', probing: false, health: undefined });
+  }
+  return 'demo';
+}
+
 async function probe(timeoutMs = 800): Promise<ConnectionMode> {
+  if (standaloneOnly) return useStandalone();
   publish({ probing: true });
-  const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch(`${BASE_URL}/api/system/health`, { signal: controller.signal, headers: adminToken ? { Authorization: `Bearer ${adminToken}` } : {} });
-    const health = await response.json().catch(() => undefined) as Health | undefined;
-    // Any HTTP response proves the Express server is present, even if SQL Server is down.
-    if (!response.status) throw new Error('Health endpoint did not respond.');
-    publish({ mode: 'live', probing: false, health: health ? { ...health, mode: 'live' } : undefined });
+    const health = await liveRequest('/system/health', 'GET', undefined, controller.signal);
+    publish({ mode: 'live', probing: false, health: { ...health, mode: 'live' } as Health });
     return 'live';
   } catch {
-    await (await demoEngine()).initializeDemo();
-    publish({ mode: 'demo', probing: false, health: undefined });
-    return 'demo';
-  } finally { clearTimeout(timer); }
+    return useStandalone();
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function initializeConnection(): Promise<ConnectionMode> {
@@ -62,39 +100,26 @@ export async function resetDemoData() {
   return health;
 }
 
-async function liveRequest<T>(path: string, method: string, body?: unknown): Promise<T> {
-  const response = await fetch(`${BASE_URL}/api${path}`, { method, headers: { ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(adminToken ? { Authorization: `Bearer ${adminToken}` } : {}) }, ...(body !== undefined ? { body: JSON.stringify(body) } : {}) });
-  if (response.status === 204) return undefined as T;
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(payload?.error?.message ?? `Request failed (${response.status})`);
-  if (path === '/system/health') publish({ mode: 'live', probing: false, health: { ...payload, mode: 'live' } as Health });
-  return payload as T;
-}
-
 export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
-  const pending = initializeConnection();
-  // Reads may use the local snapshot immediately while discovery runs. Writes
-  // always wait for the selected target, so a live mutation is never redirected
-  // into provisional demo state. Subscribers revalidate once discovery resolves.
-  const mode = connection.probing && method === 'GET' ? connection.mode : await pending;
-  if (mode === 'demo') {
-    const { standaloneRequest } = await demoEngine();
-    const result = await standaloneRequest(path, method, body) as T;
-    if (path === '/system/health' && !connection.probing && result && typeof result === 'object') publish({ mode: 'demo', health: { ...(result as unknown as Health), mode: 'demo' } });
-    return result;
-  }
-  try { return await liveRequest<T>(path, method, body); }
-  catch (error) {
-    // A refused/timed-out browser connection means the static demo can continue offline.
-    if (error instanceof TypeError || error instanceof DOMException && error.name === 'AbortError') {
-      const { initializeDemo, standaloneRequest } = await demoEngine();
-      publish({ mode: 'demo', probing: false, health: undefined }); await initializeDemo();
-      const result = await standaloneRequest(path, method, body) as T;
-      if (path === '/system/health' && result && typeof result === 'object') publish({ mode: 'demo', probing: false, health: { ...(result as unknown as Health), mode: 'demo' } });
-      return result;
+  const mode = await initializeConnection();
+  if (mode === 'live') {
+    try {
+      const result = await liveRequest(path, method, body);
+      if (path === '/system/health' && connection.mode === 'live') {
+        publish({ health: { ...result, mode: 'live' } as Health });
+      }
+      return result as T;
+    } catch (error) {
+      if (error instanceof ApiRequestError) throw error;
+      await useStandalone();
     }
-    throw error;
   }
+  const { standaloneRequest } = await demoEngine();
+  const result = await standaloneRequest(path, method, body);
+  if (path === '/system/health' && connection.mode === 'demo') {
+    publish({ health: { ...result as Health, mode: 'demo' } });
+  }
+  return result as T;
 }
 
 export function resource<T extends Row = Row>(name: string, search = '') {
