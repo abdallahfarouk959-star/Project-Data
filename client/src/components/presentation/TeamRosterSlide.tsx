@@ -1,22 +1,42 @@
-import { useState } from 'react';
+import { useEffect } from 'react';
 
 const members = [
-  ['Abdallah Mohamed Farouk', 'Team Lead & Full-Stack / DB Architect'],
-  ['Renad', 'ERD & Relational Modeling'],
-  ['Mostafa', 'SQL DDL & Constraints Engineering'],
-  ['Mohamed', 'DML Seeding & Transaction Testing'],
-  ['Fatma', 'DQL Analytical Queries & Documentation']
+  { name: 'Abdallah Mohamed Farouk', initials: 'AM', id: '2501739' },
+  { name: 'Mostafa Khaled Hagag', initials: 'MK', id: '2502299' },
+  { name: 'Renad Ahmed Mowafy', initials: 'RA', id: '2500751' },
+  { name: 'Fatma Alzahraa Atef', initials: 'FA', id: '2500869' },
+  { name: 'Mohamed Ahmed Ghanem', initials: 'MA', id: '2500172' }
 ];
-const storageKey = 'clutchgrid-defense-student-ids';
+
 export function TeamRosterSlide() {
-  const [ids, setIds] = useState<string[]>(() => {
-    try { const saved = JSON.parse(localStorage.getItem(storageKey) ?? 'null'); if (Array.isArray(saved) && saved.length === 5 && saved.every(id => typeof id === 'string')) return saved; } catch { /* An unavailable browser store does not block the presentation. */ }
-    return members.map(() => '2025XXXX');
-  });
-  const [saved, setSaved] = useState(true);
-  function update(index: number, value: string) {
-    const next = ids.map((id, i) => index === i ? value : id); setIds(next);
-    try { localStorage.setItem(storageKey, JSON.stringify(next)); setSaved(true); } catch { setSaved(false); }
-  }
-  return <div className="team-slide"><div className="academic-banner"><strong>EELU — Computers & Information Technology</strong><span>LEVEL 2 / DS211 / ENGINEERING TEAM OF 5</span></div><div className="student-roster">{members.map(([name, role], index) => <section className={`student-card student-${index}`} key={name}><div className="student-index">{String(index + 1).padStart(2, '0')} //</div><div className="student-monogram" aria-hidden="true">{name.split(' ').slice(0, 2).map(word => word[0]).join('')}</div><h2>{name}</h2><p>{role}</p><label className="student-id"><span>ID //</span><input aria-label={`Student ID for ${name}`} value={ids[index]} maxLength={20} spellCheck={false} autoComplete="off" onChange={event => update(index, event.target.value)}/><span className="id-edit-hint">EDIT</span></label></section>)}</div><p className="academic-footnote">Student IDs are editable inline. {saved ? 'Changes are saved in this browser.' : 'Browser storage is unavailable; edits last for this slide session.'}</p></div>;
+  useEffect(() => {
+    try {
+      localStorage.removeItem('esports-db-defense-student-ids');
+      localStorage.removeItem('clutchgrid-defense-student-ids');
+    } catch {
+      /* Ignore storage access errors in restricted browsers. */
+    }
+  }, []);
+
+  return (
+    <div className="team-slide">
+      <div className="academic-banner">
+        <strong>EELU — Computers &amp; Information Technology</strong>
+        <span>LEVEL 2 / DS211 / TEAM #12</span>
+      </div>
+      <div className="student-roster">
+        {members.map((member, index) => (
+          <section className={`student-card student-${index}`} key={member.id}>
+            <div className="student-index">{String(index + 1).padStart(2, '0')} //</div>
+            <div className="student-monogram" aria-hidden="true">{member.initials}</div>
+            <h2>{member.name}</h2>
+            <div className="student-id" aria-label={`University ID ${member.id}`}>
+              <span>ID //</span>
+              <strong>{member.id}</strong>
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
 }
