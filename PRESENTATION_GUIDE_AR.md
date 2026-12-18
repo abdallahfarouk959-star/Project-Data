@@ -7,20 +7,20 @@
 
 ## 1. مقدمة سريعة للتيم (Overview & How to Review)
 
-أهلاً يا شباب! الدليل ده اتعمل عشان نراجع سوا محتوى الـ **17 سلايد** الموجودة في مسار `/presentation` قبل المناقشة، ونتأكد إن كل تفصيلة مطابقة تماماً لشغلنا في الـ **ERD** والـ **Relational Schema** وكود الـ **SQL Server** (`Project_Final_v3.sql`).
+أهلاً يا شباب! الدليل ده اتعمل عشان نراجع سوا محتوى الـ **16 سلايد** الموجودة في مسار `/presentation` قبل المناقشة، ونتأكد إن كل تفصيلة مطابقة تماماً لشغلنا في الـ **ERD** والـ **Relational Schema** وكود الـ **SQL Server** (`Project_Final_v3.sql`).
 
 العرض متقسم على الـ **4 مراحل الأساسية للمادة**:
-1. **Phase 1 — System Description (Slides 01–04):** تعريف المشروع، الـ Mini-World، الأهداف، ونطاق النظام (`In Scope` vs `Out of Scope`).
-2. **Phase 2 — Conceptual Design / Chen ERD (Slides 05–06):** شرح قواعد التصميم المفاهيمي والرسمة التفاعلية للـ `ERD` (`7 Strong Entities` + `1 Weak Entity` + `9 Relationships`).
-3. **Phase 3 — Relational Mapping (Slides 07–08):** قواعد التحويل من الـ `ERD` إلى الجداول والـ `Relational Schema` الكاملة (`12 Tables` + `13 Foreign Keys`).
-4. **Phase 4 — SQL Server Implementation (Slides 09–15):** التنفيذ الفعلي على **SSMS** من خلال `DDL`، `DML`، و`DQL` مع إمكانية تشغيل الـ Queries لايف جوه السلايد، يليها عرض أسماء التيم (`Slide 16`) وخاتمة اللايف ديمو (`Slide 17`).
+1. **Phase 1 — System Description (Slides 01–03):** تعريف المشروع، الـ Mini-World، والأهداف.
+2. **Phase 2 — Conceptual Design / Chen ERD (Slides 04–05):** شرح قواعد التصميم المفاهيمي والرسمة التفاعلية للـ `ERD` (`7 Strong Entities` + `1 Weak Entity` + `9 Relationships`).
+3. **Phase 3 — Relational Mapping (Slides 06–07):** قواعد التحويل من الـ `ERD` إلى الجداول والـ `Relational Schema` الكاملة (`12 Tables` + `13 Foreign Keys`).
+4. **Phase 4 — SQL Server Implementation (Slides 08–14):** التنفيذ الفعلي على **SSMS** من خلال `DDL`، `DML`، و`DQL` مع إمكانية تشغيل الـ Queries لايف جوه السلايد، يليها عرض أسماء التيم (`Slide 15`) وخاتمة اللايف ديمو (`Slide 16`).
 
 **المطلوب من كل عضو في Team #12:**
 اقرأ السلايدز كلها—وبالذات الجزء الخاص بيك في التقسيمة تحت—ولو لقيت أي تعديل في صياغة، أو أسهم، أو تعليق Query محتاج يتظبط، بلغنا بيه قبل المناقشة.
 
 ---
 
-## 2. شرح تفصيلي لكل سلايد (`Slide 01` إلى `Slide 17`)
+## 2. شرح تفصيلي لكل سلايد (`Slide 01` إلى `Slide 16`)
 
 ### Slide 01 — Cover (`Esports Tournament Management System`)
 - **المحتوى المعروض في السلايد (On-Screen Content):**
@@ -70,22 +70,9 @@
 
 ---
 
-### Slide 04 — System Scope
-- **المحتوى المعروض في السلايد (On-Screen Content):**
-  - عمودين للمقارنة:
-    - **In Scope:** جدولة البطولات، موافقات تسجيل الفرق (`Approved / Pending / Rejected`)، تعيين الحكام، نتائج المباريات (`Bo1/Bo3/Bo5`)، إحصائيات اللاعبين، وحسابات الرعاة والجوائز.
-    - **Out of Scope:** البث المباشر للفيديو (`Live streaming`)، ربط APIs داخل اللعبة لحظياً، بوابات الدفع الإلكتروني (`Payment gateways`)، ومبيعات تذاكر الجمهور.
-- **فكرة السلايد وإزاي تتشرح في المناقشة (Defense Talking Points):**
-  - مهم جداً في المناقشة نبين إننا فاهمين حدود النظام (`Boundaries`)؛ إحنا بنبني نظام إدارة قواعد بيانات للبطولة مش منصة بث ولا بوابة دفع بنكية.
-- **سؤال متوقع في المناقشة وإجابته (Expected Q&A):**
-  - **س:** لو مفيش Payment Gateway، إزاي بتحسبوا الفلوس في النظام؟  
-  - **ج:** بنسجل مبالغ الرعاية (`SPONSORSHIP.Amount`) ورسوم التسجيل (`TOURNAMENT.Registration_Fee`) وقيم الجوائز (`PRIZE.Amount`) كقيم مالية (`DECIMAL(10,2)`) وبنعمل عليها تقارير مالية بالـ `SQL` (زي حساب الفائض المالي لكل بطولة في Query 24).
-- **مطلوب مراجعته من التيم (Review Check):**
-  - التأكد إن مفيش أي ميزة مكتوبة في `In Scope` مش مدعومة فعلاً في الجداول.
-
 ---
 
-### Slide 05 — Conceptual Design Rules (ERD Concepts)
+### Slide 04 — Conceptual Design Rules (ERD Concepts)
 - **المحتوى المعروض في السلايد (On-Screen Content):**
   - 6 كروت تشرح رموز **Chen Notation** المستخدمة في مشروعنا:
     1. `7 Strong Entities`: `Game`, `Tournament`, `Sponsor`, `Matches`, `Referee`, `Team`, `Player`.
@@ -100,11 +87,11 @@
   - **س:** ليه `Age` و`Duration_Days` عملتوهم `Derived Attributes` ومخزنتوهمش كأعمدة في الجداول؟  
   - **ج:** لأن العمر بيتغير كل سنة ومدة البطولة ناتج طرح تاريخين؛ لو اتخزنوا هيبقوا عرضة لعدم التحديث (`Inconsistency`)، فالأصح حسابهم وقت الاستعلام باستخدام `DATEDIFF` زي ما عملنا في Query 2 وQuery 7.
 - **مطلوب مراجعته من التيم (Review Check):**
-  - مراجعة ذكر الـ Derived Attributes الاثنين (`Age` و`Duration_Days`) والتأكد من تطابقهم مع الرسمة في Slide 06.
+  - مراجعة ذكر الـ Derived Attributes الاثنين (`Age` و`Duration_Days`) والتأكد من تطابقهم مع الرسمة في Slide 05.
 
 ---
 
-### Slide 06 — Interactive Chen ERD
+### Slide 05 — Interactive Chen ERD
 - **المحتوى المعروض في السلايد (On-Screen Content):**
   - رسمة الـ `ERD` التفاعلية الكاملة بـ **Chen Notation**:
     - **7 Strong Entities:** `Game` (`Game_ID`, `Title`, `Genre`, `Publisher`)، `Tournament` (`Tournament_ID`, `Name`, `Start_Date`, `End_Date`, `Status`, `Duration_Days` [dashed], `Location`, `Registration_Fee`)، `Sponsor` (`Sponsor_ID`, `Name`, `Industry`, `Sponsor_Type`)، `Matches` (`Match_ID`, `Match_Date`, `Stage`, `Format`)، `Referee` (`Referee_ID`, `Full_Name`, `License_Level`, `Country`)، `Team` (`Team_ID`, `Name`, `Country`, `Founded_Date`)، `Player` (`Player_ID`, `Birth_Date`, `Age` [dashed], `Salary`, `Nickname`, `Email`, `Name` ← `First_Name`, `Last_Name`).
@@ -121,7 +108,7 @@
 
 ---
 
-### Slide 07 — Relational Mapping Rules
+### Slide 06 — Relational Mapping Rules
 - **المحتوى المعروض في السلايد (On-Screen Content):**
   - 5 خطوات واضحة للتحويل من الـ `ERD` إلى الجداول:
     1. `Strong Entities → Base Tables` (تحويل الـ 7 كيانات القوية إلى 7 جداول).
@@ -139,7 +126,7 @@
 
 ---
 
-### Slide 08 — Interactive Relational Schema (12 Tables)
+### Slide 07 — Interactive Relational Schema (12 Tables)
 - **المحتوى المعروض في السلايد (On-Screen Content):**
   - رسمة تفاعلية للـ **12 جدول** بالضبط كما في `Project_Final_v3.sql`:
     - `GAME`, `TEAM`, `PLAYER`, `TOURNAMENT`, `REFEREE`, `MATCHES`, `PRIZE`, `SPONSOR`, `REGISTRATION`, `MATCH_TEAM`, `PLAYER_STATS`, `SPONSORSHIP`.
@@ -155,7 +142,7 @@
 
 ---
 
-### Slide 09 — SQL Server Implementation Overview
+### Slide 08 — SQL Server Implementation Overview
 - **المحتوى المعروض في السلايد (On-Screen Content):**
   - جسر التنفيذ (`01 // DDL` ← `02 // DML` ← `03 // DQL`).
   - 3 كروت: `Strict Execution Order` (جداول الـ `PK` قبل جداول الـ `FK`)، `Microsoft SQL Server` (تنفيذ مباشر في `SSMS` على `EsportsTournamentDB_Reviewed`)، و`Custom Test Records` (بيانات من تأليف التيم عبر `INSERT INTO`).
@@ -170,7 +157,7 @@
 
 ---
 
-### Slide 10 — DDL — Data Definition Language
+### Slide 09 — DDL — Data Definition Language
 - **المحتوى المعروض في السلايد (On-Screen Content):**
   - 4 كروت لأوامر الـ DDL: `CREATE DATABASE` (`EsportsTournamentDB_Reviewed`)، `CREATE TABLE`، `Data Types` (`INT`, `VARCHAR`, `NVARCHAR`, `DATE`, `DECIMAL(10,2)`, `BIT`)، و`ALTER TABLE` (تعديل نوع `TEAM.Name` و`TEAM.Country` إلى `NVARCHAR` وإضافة `UNIQUE (Name)`).
   - مصفوفة الـ 6 قيود (`Constraint Matrix`): `PRIMARY KEY`, `FOREIGN KEY`, `NOT NULL`, `UNIQUE`, `CHECK`, و`DEFAULT`.
@@ -184,7 +171,7 @@
 
 ---
 
-### Slide 11 — DDL Code Showcase
+### Slide 10 — DDL Code Showcase
 - **المحتوى المعروض في السلايد (On-Screen Content):**
   - عرض كود T-SQL حقيقي من `Project_Final_v3.sql` متقسم لـ 3 تابات تفاعلية:
     1. `01 // Core Tables`: كود `CREATE TABLE PLAYER` و`CREATE TABLE TOURNAMENT`.
@@ -201,7 +188,7 @@
 
 ---
 
-### Slide 12 — DML — Data Manipulation Language
+### Slide 11 — DML — Data Manipulation Language
 - **المحتوى المعروض في السلايد (On-Screen Content):**
   - 3 كروت:
     1. `INSERT INTO (PK → FK)`: إدخال بيانات اختبار واقعية (5–18 صف في الجداول الأساسية) بترتيب الاعتمادية.
@@ -218,7 +205,7 @@
 
 ---
 
-### Slide 13 — DML Code Showcase
+### Slide 12 — DML Code Showcase
 - **المحتوى المعروض في السلايد (On-Screen Content):**
   - عرض كود T-SQL حقيقي من `Project_Final_v3.sql` متقسم لـ 4 تابات:
     1. `01 // Parent records / GAME` (إدخال الـ 5 ألعاب).
@@ -235,7 +222,7 @@
 
 ---
 
-### Slide 14 — DQL — Data Query Language Coverage
+### Slide 13 — DQL — Data Query Language Coverage
 - **المحتوى المعروض في السلايد (On-Screen Content):**
   - 5 كروت تغطي كل متطلبات الاستعلامات المطلوبة للتقييم:
     1. `01 // Filtering`: `WHERE`, `AND / OR`, `BETWEEN`, `IN`, `LIKE`.
@@ -253,7 +240,7 @@
 
 ---
 
-### Slide 15 — DQL Interactive Queries Showcase
+### Slide 14 — DQL Interactive Queries Showcase
 - **المحتوى المعروض في السلايد (On-Screen Content):**
   - مستعرض تفاعلي للاستعلامات الحقيقية من `Project_Final_v3.sql` متقسم لـ 4 تابات رئيسية (4 Queries في كل تاب = 16 Query جاهزة للتشغيل لايف بالـ `-- Query X:` comment بتاعها):
     - **Filtering & Sorting:** `Query 4` (`DISTINCT`), `Query 5` (`WHERE / AND / OR / BETWEEN`), `Query 6` (`LIKE / IN`), `Query 7` (`TOP 5 / DATEDIFF` لحساب `Age`).
@@ -271,7 +258,7 @@
 
 ---
 
-### Slide 16 — Team Members
+### Slide 15 — Team Members
 - **المحتوى المعروض في السلايد (On-Screen Content):**
   - بانر: `EELU — Computers & Information Technology` | `LEVEL 2 / DS211 / TEAM #12`.
   - 5 كروت لأعضاء الفريق بالأسماء الكاملة، الحروف الأولى (`Monogram`)، والأرقام الجامعية الرسمية:
@@ -290,7 +277,7 @@
 
 ---
 
-### Slide 17 — Thank You (`Questions & Live Demo`)
+### Slide 16 — Thank You (`Questions & Live Demo`)
 - **المحتوى المعروض في السلايد (On-Screen Content):**
   - رسالة ختامية جاهزة لبدء العرض الحي على **Microsoft SQL Server (SSMS)** أو داخل واجهة النظام.
   - 3 كروت دخول سريع (`Overview Dashboard` `/`، `Record Match Workflow` `/matches?new=1`، `Live SQL Explorer` `/sql-lab`).
@@ -310,19 +297,19 @@
 
 | العضو | الرقم الجامعي | السلايدز المخصصة للمراجعة والعرض | التركيز في المناقشة |
 | :--- | :---: | :--- | :--- |
-| **Abdallah Mohamed Farouk** | `2501739` | **Slides 01, 09, 16, 17** | افتتاحية المشروع، ربط التنفيذ الكلي على `SSMS`، إدارة العرض واللايف ديمو النهائي. |
-| **Renad Ahmed Mowafy** | `2500751` | **Slides 02, 03, 04** | شرح الـ `Mini-World`، الـ 4 مراحل الهندسية، الأهداف، وحدود النظام (`In/Out of Scope`). |
-| **Mostafa Khaled Hagag** | `2502299` | **Slides 05, 06, 07, 08** | قواعد الـ `Chen ERD`، الكيان الضعيف `Prize`، الـ `9 Relationships`، وقواعد الـ `Mapping` إلى 12 جدول. |
-| **Mohamed Ahmed Ghanem** | `2500172` | **Slides 10, 11, 12, 13** | قيود الـ `DDL` (`CHECK / UNIQUE / DEFAULT / CASCADE`)، `ALTER TABLE`، وأوامر الـ `DML` (`INSERT / UPDATE / DELETE`). |
-| **Fatma Alzahraa Atef** | `2500869` | **Slides 14, 15** | تغطية الـ `DQL` وشرح وتشغيل الـ `SELECT Queries` لايف (`Filtering`, `GROUP BY`, `JOINs`, `Subqueries`). |
+| **Abdallah Mohamed Farouk** | `2501739` | **Slides 01, 08, 15, 16** | افتتاحية المشروع، ربط التنفيذ الكلي على `SSMS`، إدارة العرض واللايف ديمو النهائي. |
+| **Renad Ahmed Mowafy** | `2500751` | **Slides 02, 03** | شرح الـ `Mini-World`، الـ 4 مراحل الهندسية، والأهداف. |
+| **Mostafa Khaled Hagag** | `2502299` | **Slides 04, 05, 06, 07** | قواعد الـ `Chen ERD`، الكيان الضعيف `Prize`، الـ `9 Relationships`، وقواعد الـ `Mapping` إلى 12 جدول. |
+| **Mohamed Ahmed Ghanem** | `2500172` | **Slides 09, 10, 11, 12** | قيود الـ `DDL` (`CHECK / UNIQUE / DEFAULT / CASCADE`)، `ALTER TABLE`، وأوامر الـ `DML` (`INSERT / UPDATE / DELETE`). |
+| **Fatma Alzahraa Atef** | `2500869` | **Slides 13, 14** | تغطية الـ `DQL` وشرح وتشغيل الـ `SELECT Queries` لايف (`Filtering`, `GROUP BY`, `JOINs`, `Subqueries`). |
 
 ---
 
 ## 4. قائمة مراجعة سريعة للتيم (Team Feedback Checklist)
 
 يا ريت كل عضو يراجع الـ 5 نقط دول ويبعت ملاحظاته على جروب التيم:
-1. [ ] **بيانات التيم (`Slide 16`):** هل اسمك الثلاثي ورقم الـ `ID` الجامعي الخاص بك مكتوبين صح بنسبة 100%؟
-2. [ ] **رسمة الـ ERD (`Slide 06`):** هل كل الكيانات (`7 Strong + 1 Weak`) والصفات (`Duration_Days`, `Age`, `Name`) والـ `9 Relationships` مطابقين تماماً لملف التسليم؟
-3. [ ] **الـ Relational Schema (`Slide 08`):** هل كل مفاتيح `PK` تحتها خط، و`FK` واضحة، وأسهم العلاقات مظبوطة في الـ 12 جدول؟
-4. [ ] **أكواد الـ SQL (`Slides 11, 13, 15`):** هل الأكواد والتعليقات (`-- Query X`) واضحة وتقدر تشرح الجزء بتاعك بسهولة من على الشاشة؟
+1. [ ] **بيانات التيم (`Slide 15`):** هل اسمك الثلاثي ورقم الـ `ID` الجامعي الخاص بك مكتوبين صح بنسبة 100%؟
+2. [ ] **رسمة الـ ERD (`Slide 05`):** هل كل الكيانات (`7 Strong + 1 Weak`) والصفات (`Duration_Days`, `Age`, `Name`) والـ `9 Relationships` مطابقين تماماً لملف التسليم؟
+3. [ ] **الـ Relational Schema (`Slide 07`):** هل كل مفاتيح `PK` تحتها خط، و`FK` واضحة، وأسهم العلاقات مظبوطة في الـ 12 جدول؟
+4. [ ] **أكواد الـ SQL (`Slides 10, 12, 14`):** هل الأكواد والتعليقات (`-- Query X`) واضحة وتقدر تشرح الجزء بتاعك بسهولة من على الشاشة؟
 5. [ ] **العرض بوضع Fullscreen (`[ FULL ]`):** جرب السلايدز على اللابتوب بتاعك بوضع ملء الشاشة (`100%` Zoom) واتأكد إن مفيش أي نص مقصوص أو Scrollbar ظاهر.

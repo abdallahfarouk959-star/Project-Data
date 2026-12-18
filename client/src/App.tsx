@@ -128,7 +128,7 @@ function AppShell() {
                 to="/presentation"
                 onClick={() => setNavOpen(false)}
               >
-                17-Slide Presentation →
+                16-Slide Presentation →
               </Link>
             </div>
           </nav>

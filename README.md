@@ -56,4 +56,4 @@ Set `ADMIN_API_TOKEN` on the server to require a bearer token for write requests
 
 Paginated collections return `{ data, pagination }`; detail and single-record routes return `{ data }`. Composite keys are passed in their declared order. The match result API takes both participating teams and scores in one request, computes the winner, and commits the result in a SQL transaction. Player score updates are checked against the participating teams.
 
-The 17-slide defense deck supports arrow-key navigation, Escape, fullscreen, and zoom/pan for the bundled diagrams. Dashboard, finance, standings, quality checks, and query results use live API data.
+The 16-slide defense deck supports arrow-key navigation, Escape, fullscreen, and zoom/pan for the bundled diagrams. Dashboard, finance, standings, quality checks, and query results use live API data.

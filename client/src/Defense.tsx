@@ -27,7 +27,7 @@ export function Presentation() {
   const navigate = useNavigate();
   const health = useLive(() => api<Health>('/system/health'));
   const deck = defenseSlides[slide];
-  const diagramSlide = slide === 5 || slide === 7;
+  const diagramSlide = slide === 4 || slide === 6;
 
   useEffect(() => {
     const changed = () => {
@@ -142,13 +142,13 @@ export function Presentation() {
                 <i />
                 {connection.mode === 'demo' ? 'DEMO / READY' : health.data?.connected ? 'SQL / LIVE' : connection.probing ? 'CONNECTING' : 'SQL / OFFLINE'}
               </span>
-              <button onClick={() => setDrawer(true)} aria-haspopup="dialog">SLIDES [17]</button>
+              <button onClick={() => setDrawer(true)} aria-haspopup="dialog">SLIDES [{defenseSlides.length}]</button>
               <button aria-label="Enter fullscreen" onClick={() => void toggleFullscreen()}>[ FULL ]</button>
               <button aria-label="Exit presentation" onClick={() => navigate('/')}>EXIT ×</button>
             </div>
           </header>
-          <div className="defense-progress" role="progressbar" aria-label="Presentation progress" aria-valuemin={1} aria-valuemax={17} aria-valuenow={slide + 1}>
-            <span ref={progress} />
+          <div className="defense-progress" role="progressbar" aria-label="Presentation progress" aria-valuemin={1} aria-valuemax={defenseSlides.length} aria-valuenow={slide + 1}>
+            <span ref={progress} style={{ transform: `scaleX(${1 / defenseSlides.length})` }} />
           </div>
         </>
       )}
@@ -169,7 +169,7 @@ export function Presentation() {
 
       <main ref={content} className="defense-stage" data-lenis-prevent>
         <article
-          className={`defense-slide-inner ${slide === 0 ? 'defense-cover' : slide === 16 ? 'defense-closing' : ''}`}
+          className={`defense-slide-inner ${slide === 0 ? 'defense-cover' : slide === defenseSlides.length - 1 ? 'defense-closing' : ''}`}
           aria-label={`Slide ${slide + 1}: ${deck.label}`}
         >
           <div className="defense-slide-kicker">
@@ -196,7 +196,7 @@ export function Presentation() {
         <footer className="defense-footer">
           <button className="defense-index-trigger" onClick={() => setDrawer(true)} aria-haspopup="dialog">
             <b>{String(slide + 1).padStart(2, '0')}</b>
-            <span>/ 17</span>
+            <span>/ {defenseSlides.length}</span>
             <small>{deck.label}</small>
             <span>≡</span>
           </button>

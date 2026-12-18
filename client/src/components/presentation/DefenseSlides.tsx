@@ -33,12 +33,6 @@ export const defenseSlides = [
     subtitle: 'Five core goals guiding our relational database design and SQL Server implementation.'
   },
   {
-    label: 'System Scope',
-    section: 'BOUNDARIES',
-    title: 'System Scope',
-    subtitle: 'Clear separation between relational database operations and external platform services.'
-  },
-  {
     label: 'ERD Concepts',
     section: 'PHASE 2 // CONCEPTUAL DESIGN',
     title: 'Conceptual Design Rules (ERD Concepts)',
@@ -388,33 +382,6 @@ export function DefenseSlideContent({ slide, health, healthLoading, healthError,
 
     case 3:
       return (
-        <div className="academic-grid scope-grid">
-          <Card index="IN" title="In Scope" className="scope-in">
-            <List items={[
-              'Tournament scheduling & status tracking',
-              'Team registration approval workflows',
-              'Referee assignments & license levels',
-              'Bo1 / Bo3 / Bo5 match scorecards',
-              'Individual player performance statistics',
-              'Sponsorship & prize pool accounting'
-            ]} />
-          </Card>
-          <Card index="OUT" title="Out of Scope" className="scope-out">
-            <List items={[
-              'Live video streaming infrastructure',
-              'Real-time in-game telemetry APIs',
-              'Automated payment gateway checkout',
-              'Public event ticket sales & seating'
-            ]} />
-            <p className="academic-footnote">
-              Financial figures are recorded and analyzed in SQL Server; external payment processing and broadcast systems are outside the database boundary.
-            </p>
-          </Card>
-        </div>
-      );
-
-    case 4:
-      return (
         <div className="academic-grid three">
           <Card index="01" title="7 Strong Entities">
             <p><code>Game</code>, <code>Tournament</code>, <code>Sponsor</code>, <code>Matches</code>, <code>Referee</code>, <code>Team</code>, and <code>Player</code> each have an independent primary key.</p>
@@ -442,14 +409,14 @@ export function DefenseSlideContent({ slide, health, healthLoading, healthError,
         </div>
       );
 
-    case 5:
+    case 4:
       return (
         <Suspense fallback={<div className="route-loading">LOADING INTERACTIVE CHEN ERD...</div>}>
           <InteractiveErdCanvas />
         </Suspense>
       );
 
-    case 6:
+    case 5:
       return (
         <div className="mapping-steps">
           {[
@@ -466,17 +433,17 @@ export function DefenseSlideContent({ slide, health, healthLoading, healthError,
         </div>
       );
 
-    case 7:
+    case 6:
       return (
         <Suspense fallback={<div className="route-loading">LOADING INTERACTIVE SCHEMA...</div>}>
           <InteractiveSchemaCanvas />
         </Suspense>
       );
 
-    case 8:
+    case 7:
       return <DatabaseOverview health={health} loading={healthLoading} error={healthError} mode={mode} />;
 
-    case 9:
+    case 8:
       return (
         <>
           <div className="academic-grid four">
@@ -507,10 +474,10 @@ export function DefenseSlideContent({ slide, health, healthLoading, healthError,
         </>
       );
 
-    case 10:
+    case 9:
       return <DdlShowcase />;
 
-    case 11:
+    case 10:
       return (
         <>
           <div className="academic-grid three">
@@ -534,10 +501,10 @@ export function DefenseSlideContent({ slide, health, healthLoading, healthError,
         </>
       );
 
-    case 12:
+    case 11:
       return <DmlShowcase />;
 
-    case 13:
+    case 12:
       return (
         <div className="academic-grid dql-coverage-grid">
           {[
@@ -555,13 +522,13 @@ export function DefenseSlideContent({ slide, health, healthLoading, healthError,
         </div>
       );
 
-    case 14:
+    case 13:
       return <LiveQuerySlide />;
 
-    case 15:
+    case 14:
       return <TeamRosterSlide />;
 
-    case 16:
+    case 15:
       return (
         <div className="closing-slide">
           <p className="closing-statement">

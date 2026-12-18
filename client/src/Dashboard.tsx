@@ -64,7 +64,7 @@ const modules = [
     title: 'Project Presentation',
     path: '/presentation',
     accent: 'purple',
-    tables: ['17 Slides'],
+    tables: ['16 Slides'],
     description: 'Full-screen academic walkthrough of the ERD, Relational Schema, and SQL code.'
   }
 ];
