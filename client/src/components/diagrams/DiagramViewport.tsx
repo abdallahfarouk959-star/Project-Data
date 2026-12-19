@@ -4,9 +4,16 @@ import { useReducedMotion } from '../motion/useReducedMotion';
 
 type Transform = { x: number; y: number; zoom: number };
 export type FocusRect = { x: number; y: number; width: number; height: number; key: string };
+export type FocusTargets = {
+  entities?: string[];
+  relationships?: string[];
+  tables?: string[];
+  connections?: string[];
+};
 
 const MIN_ZOOM = 0.5;
-const MAX_ZOOM = 2.5;
+const MAX_ZOOM = 6;
+const ZOOM_STEP = 0.25;
 
 export function DiagramViewport({
   children,
@@ -16,7 +23,9 @@ export function DiagramViewport({
   toolbar,
   inspector,
   selection,
-  focusRect
+  focusRect,
+  focusTargets,
+  onPresetKey
 }: {
   children: ReactNode;
   label: string;
@@ -26,14 +35,19 @@ export function DiagramViewport({
   inspector: ReactNode;
   selection: string | null;
   focusRect?: FocusRect | null;
+  focusTargets?: FocusTargets;
+  onPresetKey?: (key: number) => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const layer = useRef<SVGGElement>(null);
   const [size, setSize] = useState({ width: 1000, height: 600 });
   const sizeRef = useRef(size);
+  const sceneBounds = useRef<FocusRect>({ x: 0, y: 0, width, height, key: 'scene' });
   const [committed, setCommitted] = useState<Transform>({ x: 0, y: 0, zoom: 1 });
   const [inspectorOpen, setInspectorOpen] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [fullscreenError, setFullscreenError] = useState('');
   const { zoom } = committed;
   const transform = useRef(committed);
   const animateFit = useRef(false);
@@ -46,6 +60,37 @@ export function DiagramViewport({
   const flow = useRef<gsap.core.Timeline>();
   const resumeTimer = useRef<number>();
   const lastFocusKey = useRef<string | null>(null);
+
+  useEffect(() => {
+    const changed = () => setIsFullscreen(document.fullscreenElement === root.current);
+    document.addEventListener('fullscreenchange', changed);
+    changed();
+    return () => document.removeEventListener('fullscreenchange', changed);
+  }, []);
+
+  const toggleFullscreen = useCallback(async () => {
+    setFullscreenError('');
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await root.current?.requestFullscreen();
+    } catch {
+      setFullscreenError('Fullscreen is unavailable in this browser.');
+    }
+  }, []);
+
+  const measureBounds = useCallback(() => {
+    const box = layer.current?.getBBox();
+    if (box && box.width > 0 && box.height > 0) {
+      sceneBounds.current = { x: box.x, y: box.y, width: box.width, height: box.height, key: 'scene' };
+    } else {
+      sceneBounds.current = { x: 0, y: 0, width, height, key: 'scene' };
+    }
+    return sceneBounds.current;
+  }, [width, height]);
+
+  const fitScale = useCallback((s: { width: number; height: number }, bounds: FocusRect) => (
+    Math.min((s.width - 48) / bounds.width, (s.height - 48) / bounds.height)
+  ), []);
 
   const settle = useCallback(() => {
     window.clearTimeout(resumeTimer.current);
@@ -81,24 +126,29 @@ export function DiagramViewport({
       if (!node) return;
       const { x, y, zoom } = transform.current;
       const s = sizeRef.current;
-      const baseScale = Math.min((s.width - 48) / width, (s.height - 48) / height);
+      const baseScale = fitScale(s, sceneBounds.current);
       const scale = baseScale * zoom;
       if (animateFit.current || node.style.transition) {
         node.style.transition = animateFit.current ? 'transform .32s cubic-bezier(.22,1,.36,1)' : '';
       }
       node.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
     });
-  }, [width, height, settle, reduced]);
+  }, [fitScale, settle, reduced]);
 
   const fit = useCallback(() => {
     const s = sizeRef.current;
-    const baseScale = Math.min((s.width - 48) / width, (s.height - 48) / height);
-    apply({ x: (s.width - width * baseScale) / 2, y: (s.height - height * baseScale) / 2, zoom: 1 }, 'fit');
-  }, [width, height, apply]);
+    const bounds = measureBounds();
+    const scale = fitScale(s, bounds);
+    apply({
+      x: (s.width - bounds.width * scale) / 2 - bounds.x * scale,
+      y: (s.height - bounds.height * scale) / 2 - bounds.y * scale,
+      zoom: 1
+    }, 'fit');
+  }, [apply, fitScale, measureBounds]);
 
   const fitRegion = useCallback((rect: FocusRect) => {
     const s = sizeRef.current;
-    const baseScale = Math.min((s.width - 48) / width, (s.height - 48) / height);
+    const baseScale = fitScale(s, sceneBounds.current);
     const targetScale = Math.min((s.width - 56) / rect.width, (s.height - 56) / rect.height);
     const clampedZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, targetScale / Math.max(0.0001, baseScale)));
     const actualScale = baseScale * clampedZoom;
@@ -109,7 +159,46 @@ export function DiagramViewport({
       y: s.height / 2 - cy * actualScale,
       zoom: clampedZoom
     }, 'fit');
-  }, [width, height, apply]);
+  }, [fitScale, apply]);
+
+  const fitTargets = useCallback((fallback: FocusRect, targets?: FocusTargets) => {
+    const elements = layer.current?.querySelectorAll<SVGGraphicsElement>(
+      '[data-entity], [data-relationship], [data-table], [data-fk]'
+    );
+    if (!elements || !targets) {
+      fitRegion(fallback);
+      return;
+    }
+    const entities = new Set(targets.entities ?? []);
+    const relationships = new Set(targets.relationships ?? []);
+    const tables = new Set(targets.tables ?? []);
+    const connections = new Set(targets.connections ?? []);
+    const boxes = [...elements]
+      .filter(element =>
+        entities.has(element.getAttribute('data-entity') ?? '') ||
+        relationships.has(element.getAttribute('data-relationship') ?? '') ||
+        tables.has(element.getAttribute('data-table') ?? '') ||
+        connections.has(element.getAttribute('data-fk') ?? '')
+      )
+      .map(element => element.getBBox())
+      .filter(box => box.width > 0 && box.height > 0);
+    if (!boxes.length) {
+      fitRegion(fallback);
+      return;
+    }
+    const left = Math.min(...boxes.map(box => box.x));
+    const top = Math.min(...boxes.map(box => box.y));
+    const right = Math.max(...boxes.map(box => box.x + box.width));
+    const bottom = Math.max(...boxes.map(box => box.y + box.height));
+    const padding = 36;
+    fitRegion({
+      x: left - padding,
+      y: top - padding,
+      width: right - left + padding * 2,
+      height: bottom - top + padding * 2,
+      key: fallback.key
+    });
+  }, [fitRegion]);
 
   const zoomAt = useCallback((value: number, anchor?: { x: number; y: number }) => {
     const previous = transform.current;
@@ -127,12 +216,12 @@ export function DiagramViewport({
   useEffect(() => {
     if (focusRect && focusRect.key !== lastFocusKey.current) {
       lastFocusKey.current = focusRect.key;
-      fitRegion(focusRect);
+      fitTargets(focusRect, focusTargets);
     } else if (!focusRect && lastFocusKey.current !== null) {
       lastFocusKey.current = null;
       fit();
     }
-  }, [focusRect, fitRegion, fit]);
+  }, [focusRect, focusTargets, fitTargets, fit]);
 
   useEffect(() => {
     const element = svg.current;
@@ -142,7 +231,8 @@ export function DiagramViewport({
       const next = { width: Math.max(240, rect.width), height: Math.max(220, rect.height) };
       sizeRef.current = next;
       setSize(next);
-      if (focusRect) fitRegion(focusRect);
+      measureBounds();
+      if (focusRect) fitTargets(focusRect, focusTargets);
       else fit();
     });
     const wheel = (event: WheelEvent) => {
@@ -166,7 +256,7 @@ export function DiagramViewport({
       resumeTimer.current = undefined;
       wheelBounds.current = undefined;
     };
-  }, [fit, fitRegion, focusRect, zoomAt]);
+  }, [fit, fitTargets, focusRect, focusTargets, measureBounds, zoomAt]);
 
   useEffect(() => {
     if (selection && !inspectorOpen) setInspectorOpen(true);
@@ -204,9 +294,12 @@ export function DiagramViewport({
           <span className="diagram-zoom-label">{Math.round(zoom * 100)}%</span>
         </div>
         <div className="diagram-tools">
-          <button aria-label={`Zoom out ${label}`} disabled={zoom <= MIN_ZOOM} onClick={() => zoomAt(transform.current.zoom - 0.15)}>−</button>
-          <button aria-label={`Zoom in ${label}`} disabled={zoom >= MAX_ZOOM} onClick={() => zoomAt(transform.current.zoom + 0.15)}>+</button>
-          <button onClick={fit}>FIT VIEW</button>
+          <button aria-label={`Zoom out ${label}`} disabled={zoom <= MIN_ZOOM} onClick={() => zoomAt(transform.current.zoom - ZOOM_STEP)}>−</button>
+          <button aria-label={`Zoom in ${label}`} disabled={zoom >= MAX_ZOOM} onClick={() => zoomAt(transform.current.zoom + ZOOM_STEP)}>+</button>
+          <button onClick={fit}>FIT TO SCREEN</button>
+          <button aria-pressed={isFullscreen} onClick={() => void toggleFullscreen()}>
+            {isFullscreen ? 'EXIT FULLSCREEN' : 'FULLSCREEN'}
+          </button>
           <button
             className={`diagram-inspector-toggle ${inspectorOpen ? 'active' : ''}`}
             aria-expanded={inspectorOpen}
@@ -214,6 +307,7 @@ export function DiagramViewport({
           >
             {inspectorOpen ? 'HIDE INSPECTOR' : 'INSPECTOR'}
           </button>
+          {fullscreenError && <span className="diagram-error" role="alert">{fullscreenError}</span>}
         </div>
       </div>
       <div className={`diagram-workspace ${inspectorOpen ? '' : 'inspector-collapsed'}`}>
@@ -225,11 +319,19 @@ export function DiagramViewport({
           viewBox={`0 0 ${size.width} ${size.height}`}
           tabIndex={0}
           onKeyDown={event => {
-            if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '-', '=', '0', ' '].includes(event.key)) {
+            if (/^[1-6]$/.test(event.key)) {
               event.preventDefault();
               event.stopPropagation();
-              if (event.key === '+' || event.key === '=') zoomAt(transform.current.zoom + 0.15);
-              else if (event.key === '-') zoomAt(transform.current.zoom - 0.15);
+              onPresetKey?.(Number(event.key));
+            } else if (event.key.toLowerCase() === 'f') {
+              event.preventDefault();
+              event.stopPropagation();
+              void toggleFullscreen();
+            } else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '-', '=', '0'].includes(event.key)) {
+              event.preventDefault();
+              event.stopPropagation();
+              if (event.key === '+' || event.key === '=') zoomAt(transform.current.zoom + ZOOM_STEP);
+              else if (event.key === '-') zoomAt(transform.current.zoom - ZOOM_STEP);
               else if (event.key === '0') fit();
               else apply({
                 ...transform.current,
@@ -271,7 +373,7 @@ export function DiagramViewport({
               <circle cx="1" cy="1" r=".7" fill="#31415d" />
             </pattern>
           </defs>
-          <rect width="100%" height="100%" fill={`url(#${pattern})`} />
+          <rect width="100%" height="100%" fill={`url(#${pattern})`} pointerEvents="none" />
           <g ref={layer} data-diagram-transform style={{ transformOrigin: '0 0' }}>{children}</g>
         </svg>
         {inspectorOpen && (
@@ -281,8 +383,8 @@ export function DiagramViewport({
         )}
       </div>
       <div className="diagram-hint">
-        <span>DRAG TO PAN / WHEEL TO ZOOM / CLICK TO INSPECT</span>
-        <span>50–250% · 100% = FIT · KEYS: + − 0 / ARROWS PAN</span>
+        <span>DRAG TO PAN / WHEEL TO ZOOM / CLICK TO FOCUS</span>
+        <span>50–600% · 100% = FIT · +/− ZOOM · 0 FIT · ARROWS PAN · F FULLSCREEN</span>
       </div>
     </div>
   );

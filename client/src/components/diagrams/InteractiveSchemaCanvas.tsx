@@ -1,58 +1,142 @@
-import { useId, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { Badge } from '../../ui';
-import { DiagramViewport, FocusRect } from './DiagramViewport';
+import { DiagramViewport, FocusRect, FocusTargets } from './DiagramViewport';
 import { schemaEdges, schemaTables, tablePositions } from './diagramModel';
 
-const tableWidth = 310, headerHeight = 50, rowHeight = 34;
+const tableWidth = 420, headerHeight = 56, rowHeight = 36;
 
-type SchemaFilter = 'all' | 'core' | 'junction';
-
-const filterFocus: Record<SchemaFilter, FocusRect | null> = {
-  all: null,
-  core: { x: 40, y: 40, width: 1700, height: 1400, key: 'schema-core' },
-  junction: { x: 40, y: 40, width: 1320, height: 1380, key: 'schema-junction' }
+type SchemaFilter = 'all' | 'competition' | 'matches' | 'people' | 'junction' | 'weak';
+type TableSide = 'left' | 'right';
+type OuterRoute = {
+  lane: 'top' | 'bottom' | 'corridor';
+  sourceSide: TableSide;
+  targetSide: TableSide;
 };
+
+const presetTables: Record<SchemaFilter, string[]> = {
+  all: schemaTables.map(table => table.name),
+  competition: ['GAME', 'TOURNAMENT', 'REGISTRATION', 'SPONSORSHIP', 'SPONSOR', 'PRIZE'],
+  matches: ['MATCHES', 'REFEREE', 'MATCH_TEAM', 'TEAM', 'TOURNAMENT'],
+  people: ['TEAM', 'PLAYER', 'PLAYER_STATS', 'MATCHES'],
+  junction: ['REGISTRATION', 'SPONSORSHIP', 'MATCH_TEAM', 'PLAYER_STATS'],
+  weak: ['PRIZE', 'TOURNAMENT']
+};
+
+const presetOrder: SchemaFilter[] = ['all', 'competition', 'matches', 'people', 'junction', 'weak'];
+
+const outerLaneRoutes: Record<string, OuterRoute> = {
+  'MATCHES.Referee_ID': { lane: 'top', sourceSide: 'right', targetSide: 'right' },
+  'MATCHES.Tournament_ID': { lane: 'corridor', sourceSide: 'left', targetSide: 'left' },
+  'REGISTRATION.Team_ID': { lane: 'corridor', sourceSide: 'right', targetSide: 'right' },
+  'MATCH_TEAM.Team_ID': { lane: 'bottom', sourceSide: 'left', targetSide: 'right' },
+  'PLAYER_STATS.Player_ID': { lane: 'bottom', sourceSide: 'left', targetSide: 'right' },
+  'PLAYER_STATS.Match_ID': { lane: 'bottom', sourceSide: 'left', targetSide: 'right' },
+  'SPONSORSHIP.Tournament_ID': { lane: 'top', sourceSide: 'left', targetSide: 'right' }
+};
+
+const topLaneY = Math.min(...schemaTables.map(table => tablePositions[table.name][1])) - 30;
+const bottomLaneY = Math.max(...schemaTables.map(table => (
+  tablePositions[table.name][1] + headerHeight + rowHeight * table.columns.length
+))) + 30;
+
+function tableRegion(names: string[], key: string): FocusRect {
+  const tables = schemaTables.filter(table => names.includes(table.name));
+  const points = tables.map(table => {
+    const [x, y] = tablePositions[table.name];
+    return { x, y, width: tableWidth, height: headerHeight + rowHeight * table.columns.length };
+  });
+  const left = Math.min(...points.map(point => point.x));
+  const top = Math.min(...points.map(point => point.y));
+  const right = Math.max(...points.map(point => point.x + point.width));
+  const bottom = Math.max(...points.map(point => point.y + point.height));
+  return { x: left - 32, y: top - 32, width: right - left + 64, height: bottom - top + 64, key };
+}
 
 export function InteractiveSchemaCanvas() {
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [filter, setFilter] = useState<SchemaFilter>('all');
+  const [focusMode, setFocusMode] = useState(true);
   const marker = useId().replace(/:/g, '');
 
   const active = selected ?? hovered;
   const table = schemaTables.find(item => item.name === active);
   const links = schemaEdges.filter(edge => edge.source === active || edge.target === active);
   const neighbors = new Set(links.flatMap(link => [link.source, link.target]));
-  const select = (name: string) => setSelected(old => old === name ? null : name);
+  const focusRect = useMemo(() => {
+    if (selected && focusMode) {
+      const connected = schemaEdges
+        .filter(edge => edge.source === selected || edge.target === selected)
+        .flatMap(edge => [edge.source, edge.target]);
+      return tableRegion([...new Set([selected, ...connected])], `table-${selected}`);
+    }
+    return filter === 'all' ? null : tableRegion(presetTables[filter], `preset-${filter}`);
+  }, [selected, focusMode, filter]);
+  const focusTargets = useMemo<FocusTargets | undefined>(() => {
+    if (selected && focusMode) {
+      const edges = schemaEdges.filter(edge => edge.source === selected || edge.target === selected);
+      return {
+        tables: [...new Set([selected, ...edges.flatMap(edge => [edge.source, edge.target])])],
+        connections: edges.map(edge => edge.id)
+      };
+    }
+    if (filter === 'all') return undefined;
+    const names = presetTables[filter];
+    return {
+      tables: names,
+      connections: schemaEdges
+        .filter(edge => names.includes(edge.source) && names.includes(edge.target))
+        .map(edge => edge.id)
+    };
+  }, [selected, focusMode, filter]);
 
-  const matchesFilter = (kind: string) => {
-    if (filter === 'all') return true;
-    if (filter === 'core') return kind === 'core' || kind === 'weak';
-    return kind === 'junction';
+  const select = (name: string) => {
+    setSelected(current => current === name ? null : name);
+    setFilter('all');
+  };
+  const choosePreset = (preset: SchemaFilter) => {
+    setSelected(null);
+    setFilter(preset);
   };
 
   return (
     <DiagramViewport
       label="Logical relational schema"
-      width={1780}
-      height={1460}
+      width={2080}
+      height={1200}
       selection={selected}
-      focusRect={filterFocus[filter]}
+      focusRect={focusRect}
+      focusTargets={focusTargets}
+      onPresetKey={key => {
+        const preset = presetOrder[key - 1];
+        if (preset) choosePreset(preset);
+      }}
       toolbar={
         <div className="diagram-focus-group">
           {([
-            ['all', 'All 12 Tables'],
-            ['core', 'Core Entities'],
-            ['junction', 'Junction Tables']
+            ['all', 'All'],
+            ['competition', 'Competition'],
+            ['matches', 'Matches'],
+            ['people', 'People'],
+            ['junction', 'Junction Tables'],
+            ['weak', 'Weak Entity']
           ] as [SchemaFilter, string][]).map(([key, label]) => (
             <button
               key={key}
-              className={`diagram-focus-btn ${filter === key ? 'active' : ''}`}
-              onClick={() => setFilter(key)}
+              className={`diagram-focus-btn ${filter === key && !selected ? 'active' : ''}`}
+              aria-pressed={filter === key && !selected}
+              onClick={() => choosePreset(key)}
             >
               {label}
             </button>
           ))}
+          <button
+            className={`diagram-focus-btn ${focusMode ? 'active' : ''}`}
+            aria-pressed={focusMode}
+            onClick={() => setFocusMode(value => !value)}
+          >
+            FOCUS: {focusMode ? 'ON' : 'OFF'}
+          </button>
         </div>
       }
       inspector={
@@ -127,7 +211,7 @@ export function InteractiveSchemaCanvas() {
     >
       <defs>
         {['cyan', 'magenta', 'violet'].map((color, index) => (
-          <marker key={color} id={`${marker}-${color}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <marker key={color} id={`${marker}-${color}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto">
             <path d="M 0 0 L 10 5 L 0 10 Z" fill={['#00F2FE', '#FF007A', '#7F00FF'][index]} />
           </marker>
         ))}
@@ -144,14 +228,25 @@ export function InteractiveSchemaCanvas() {
         const sourceRow = source.columns.findIndex(column => column.name === edge.column);
         const targetRow = target.columns.findIndex(column => column.name === edge.key);
         const leftward = tx < sx || (tx === sx && index % 2 === 0);
-        const x1 = sx + (leftward ? 0 : tableWidth);
-        const x2 = tx + (sx === tx ? (leftward ? 0 : tableWidth) : (leftward ? tableWidth : 0));
+        const outerRoute = outerLaneRoutes[`${edge.source}.${edge.column}`];
+        const sourceSide = outerRoute?.sourceSide ?? (leftward ? 'left' : 'right');
+        const targetSide = outerRoute?.targetSide ?? (leftward ? 'right' : 'left');
+        const x1 = sx + (sourceSide === 'left' ? 0 : tableWidth);
+        const x2 = tx + (targetSide === 'left' ? 0 : tableWidth);
         const y1 = sy + headerHeight + sourceRow * rowHeight + rowHeight / 2;
         const y2 = ty + headerHeight + targetRow * rowHeight + rowHeight / 2;
         const lane = 25 + (index % 4) * 15;
         const mx = sx === tx ? (leftward ? sx - lane : sx + tableWidth + lane) : (x1 + x2) / 2 + (index % 3 - 1) * 10;
-        const d = `M ${x1} ${y1} H ${mx} V ${y2} H ${x2}`;
-        const filterMatch = filter === 'all' || matchesFilter(source.kind) || matchesFilter(target.kind);
+        const routeY = outerRoute?.lane === 'top' ? topLaneY : bottomLaneY;
+        const sourceLeadX = x1 + (sourceSide === 'left' ? -24 : 24);
+        const targetLeadX = x2 + (targetSide === 'left' ? -24 : 24);
+        const d = outerRoute?.lane === 'top' || outerRoute?.lane === 'bottom'
+          ? `M ${x1} ${y1} H ${sourceLeadX} V ${routeY} H ${targetLeadX} V ${y2} H ${x2}`
+          : outerRoute
+            ? `M ${x1} ${y1} H ${sourceLeadX} V ${y2} H ${x2}`
+          : `M ${x1} ${y1} H ${mx} V ${y2} H ${x2}`;
+        const filterMatch = filter === 'all' ||
+          (presetTables[filter].includes(source.name) && presetTables[filter].includes(target.name));
         const connected = active ? links.includes(edge) : filterMatch;
         const outgoing = edge.source === active;
         const color = active ? (outgoing ? '#FF007A' : '#00F2FE') : (edge.onDelete === 'CASCADE' ? '#FF007A' : '#7F00FF');
@@ -179,7 +274,9 @@ export function InteractiveSchemaCanvas() {
       {schemaTables.map(node => {
         const [x, y] = tablePositions[node.name];
         const color = node.kind === 'weak' ? '#FF007A' : node.kind === 'junction' ? '#7F00FF' : '#00F2FE';
-        const connected = active ? (neighbors.has(node.name) || active === node.name) : matchesFilter(node.kind);
+        const connected = active
+          ? (neighbors.has(node.name) || active === node.name)
+          : presetTables[filter].includes(node.name);
         return (
           <g
             key={node.name}
@@ -211,8 +308,8 @@ export function InteractiveSchemaCanvas() {
             />
             <rect width={tableWidth} height={headerHeight} fill={color} fillOpacity=".13" />
             <rect width="4" height={headerHeight} fill={color} />
-            <text x="16" y="31" className="schema-title">{node.name}</text>
-            <text x={tableWidth - 12} y="30" textAnchor="end" className="schema-kind" fill={color}>
+            <text x="18" y="36" className="schema-title">{node.name}</text>
+            <text x={tableWidth - 14} y="35" textAnchor="end" className="schema-kind" fill={color}>
               {node.kind === 'core' ? 'CORE' : node.kind === 'weak' ? 'WEAK' : 'M:N'}
             </text>
             {node.columns.map((column, index) => {
@@ -221,19 +318,19 @@ export function InteractiveSchemaCanvas() {
               return (
                 <g key={column.name}>
                   <path d={`M 0 ${rowY} H ${tableWidth}`} stroke="#263047" />
-                  <text x="12" y={rowY + 22} className="schema-key" fill={column.pk ? '#00FF87' : '#FF007A'}>
+                  <text x="14" y={rowY + 25} className="schema-key" fill={column.pk ? '#00FF87' : '#FF007A'}>
                     {column.pk && fk ? 'P/F' : column.pk ? 'PK' : fk ? 'FK' : ''}
                   </text>
                   <text
-                    x="48"
-                    y={rowY + 22}
+                    x="62"
+                    y={rowY + 25}
                     className="schema-column"
                     textDecoration={column.pk ? 'underline' : undefined}
                   >
                     {column.name}
                     {fk && !column.pk ? ' (FK)' : ''}
                   </text>
-                  <text x={tableWidth - 10} y={rowY + 22} textAnchor="end" className="schema-datatype">
+                  <text x={tableWidth - 14} y={rowY + 25} textAnchor="end" className="schema-datatype">
                     {column.type}
                   </text>
                 </g>

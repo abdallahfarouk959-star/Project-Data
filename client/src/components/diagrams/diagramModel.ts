@@ -27,12 +27,12 @@ export type ConceptEntity = {
 const attrs = (...names: string[]): ConceptAttribute[] =>
   names.map(name => ({ name }));
 
-// Spacious horizontal layout (canvas: 2240 x 1540) to prevent any overlapping ovals or labels.
+// The diagram is grouped into a compact three-row layout for projector-sized labels.
 export const entities: ConceptEntity[] = [
   {
     name: 'Game',
-    x: 260,
-    y: 260,
+    x: 500,
+    y: 300,
     group: 'tournaments',
     attributes: [
       { name: 'Game_ID', pk: true },
@@ -46,8 +46,8 @@ export const entities: ConceptEntity[] = [
   },
   {
     name: 'Tournament',
-    x: 960,
-    y: 260,
+    x: 1600,
+    y: 300,
     group: 'tournaments',
     attributes: [
       { name: 'Tournament_ID', pk: true },
@@ -64,8 +64,8 @@ export const entities: ConceptEntity[] = [
   },
   {
     name: 'Sponsor',
-    x: 1680,
-    y: 260,
+    x: 2700,
+    y: 300,
     group: 'tournaments',
     attributes: [
       { name: 'Sponsor_ID', pk: true },
@@ -79,7 +79,7 @@ export const entities: ConceptEntity[] = [
   },
   {
     name: 'Team',
-    x: 260,
+    x: 500,
     y: 800,
     group: 'teams',
     attributes: [
@@ -94,7 +94,7 @@ export const entities: ConceptEntity[] = [
   },
   {
     name: 'Matches',
-    x: 960,
+    x: 1600,
     y: 800,
     group: 'matches',
     attributes: [
@@ -102,14 +102,15 @@ export const entities: ConceptEntity[] = [
       ...attrs('Match_Date', 'Stage', 'Format')
     ],
     rules: [
-      'Total participation in contains (one Tournament), officiates (one Referee), and Match_Team.',
+      'Total participation in contains (one Tournament) and officiates (one Referee).',
+      'Partial participation in Match_Team (a match may have no team assignments recorded).',
       'Format stores Best-of count: 1, 3, or 5.',
       "Stage allows 'Group Stage', 'Quarter Final', 'Semi Final', or 'Final'."
     ]
   },
   {
     name: 'Referee',
-    x: 1680,
+    x: 2700,
     y: 800,
     group: 'matches',
     attributes: [
@@ -124,8 +125,8 @@ export const entities: ConceptEntity[] = [
   },
   {
     name: 'Player',
-    x: 260,
-    y: 1290,
+    x: 700,
+    y: 1350,
     group: 'teams',
     attributes: [
       { name: 'Player_ID', pk: true },
@@ -143,8 +144,8 @@ export const entities: ConceptEntity[] = [
   },
   {
     name: 'Prize',
-    x: 1680,
-    y: 1290,
+    x: 2700,
+    y: 1600,
     weak: true,
     group: 'tournaments',
     attributes: [
@@ -170,33 +171,44 @@ export type ConceptRelationship = {
   total?: string[];
   identifying?: boolean;
   attributes?: string[];
-  via?: [number, number];
 };
 
-// Exact 9 relationships with exact names, cardinalities, and participation lines.
+const midpointRelationship = (
+  relationship: Omit<ConceptRelationship, 'x' | 'y'>
+): ConceptRelationship => {
+  const a = entities.find(entity => entity.name === relationship.a);
+  const b = entities.find(entity => entity.name === relationship.b);
+  if (!a || !b) throw new Error(`Unknown entity in relationship "${relationship.name}"`);
+  return {
+    ...relationship,
+    x: (a.x + b.x) / 2,
+    y: (a.y + b.y) / 2
+  };
+};
+
 export const relationships: ConceptRelationship[] = [
-  { name: 'is played in', a: 'Game', b: 'Tournament', x: 580, y: 260, cards: ['1', 'N'], total: ['Tournament'] },
-  { name: 'Sponsorship', a: 'Tournament', b: 'Sponsor', x: 1320, y: 260, cards: ['M', 'N'], attributes: ['Amount'] },
-  { name: 'awards', a: 'Tournament', b: 'Prize', x: 1995, y: 980, cards: ['1', 'N'], total: ['Prize'], identifying: true, via: [2040, 260] },
-  { name: 'contains', a: 'Tournament', b: 'Matches', x: 960, y: 530, cards: ['1', 'N'], total: ['Matches'] },
-  { name: 'officiates', a: 'Matches', b: 'Referee', x: 1320, y: 800, cards: ['N', '1'], total: ['Matches'] },
-  { name: 'Registration', a: 'Tournament', b: 'Team', x: 580, y: 530, cards: ['M', 'N'], attributes: ['Registration_Date', 'Status'] },
-  { name: 'Match_Team', a: 'Team', b: 'Matches', x: 600, y: 800, cards: ['N', 'M'], total: ['Matches'], attributes: ['Score', 'Is_Winner'] },
-  { name: 'Player_Stats', a: 'Matches', b: 'Player', x: 960, y: 1120, cards: ['M', 'N'], attributes: ['Points_Scored', 'Rating', 'Assists'] },
-  { name: 'has', a: 'Team', b: 'Player', x: 260, y: 1050, cards: ['1', 'N'], total: ['Player'] }
+  midpointRelationship({ name: 'is played in', a: 'Game', b: 'Tournament', cards: ['1', 'N'], total: ['Tournament'] }),
+  midpointRelationship({ name: 'Sponsorship', a: 'Tournament', b: 'Sponsor', cards: ['M', 'N'], attributes: ['Amount'] }),
+  midpointRelationship({ name: 'awards', a: 'Tournament', b: 'Prize', cards: ['1', 'N'], total: ['Prize'], identifying: true }),
+  midpointRelationship({ name: 'contains', a: 'Tournament', b: 'Matches', cards: ['1', 'N'], total: ['Matches'] }),
+  midpointRelationship({ name: 'officiates', a: 'Matches', b: 'Referee', cards: ['N', '1'], total: ['Matches'] }),
+  midpointRelationship({ name: 'Registration', a: 'Tournament', b: 'Team', cards: ['M', 'N'], attributes: ['Registration_Date', 'Status'] }),
+  midpointRelationship({ name: 'Match_Team', a: 'Team', b: 'Matches', cards: ['N', 'M'], attributes: ['Score', 'Is_Winner'] }),
+  midpointRelationship({ name: 'Player_Stats', a: 'Matches', b: 'Player', cards: ['M', 'N'], attributes: ['Points_Scored', 'Rating', 'Assists'] }),
+  midpointRelationship({ name: 'has', a: 'Team', b: 'Player', cards: ['1', 'N'], total: ['Player'] })
 ];
 
 export const tablePositions: Record<string, [number, number]> = {
-  GAME: [70, 70],
-  TOURNAMENT: [510, 70],
-  SPONSORSHIP: [950, 70],
-  SPONSOR: [1390, 70],
-  REGISTRATION: [70, 560],
-  MATCHES: [510, 560],
-  PRIZE: [950, 560],
-  REFEREE: [1390, 560],
-  TEAM: [70, 1040],
-  MATCH_TEAM: [510, 1040],
-  PLAYER_STATS: [950, 1040],
-  PLAYER: [1390, 1040]
+  GAME: [60, 50],
+  TOURNAMENT: [570, 50],
+  SPONSOR: [1080, 50],
+  SPONSORSHIP: [1590, 50],
+  REGISTRATION: [60, 440],
+  MATCHES: [570, 440],
+  PRIZE: [1080, 440],
+  REFEREE: [1590, 440],
+  TEAM: [60, 830],
+  PLAYER: [570, 830],
+  MATCH_TEAM: [1080, 830],
+  PLAYER_STATS: [1590, 830]
 };
